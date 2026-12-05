@@ -430,9 +430,14 @@ def test_repeated_response_is_deterministic(copilot, backend):
 
 
 def test_real_m13_m12_m14_chain_is_consistent(copilot, backend):
-    finding_id = "FND_2B76C7001FFF"
-    evidence_ids = backend.evidence_engine.finding_evidence_map.get(finding_id, [])
-    assert evidence_ids
+    # M3 finding IDs are generated per pipeline run, so take an evidenced finding from the current artifacts.
+    evidenced = {
+        fid: ev for fid, ev in backend.evidence_engine.finding_evidence_map.items()
+        if ev and backend.get_finding(fid)["entity"] == VALID_ENTITY
+    }
+    assert evidenced
+    finding_id = sorted(evidenced)[0]
+    evidence_ids = evidenced[finding_id]
     # Accept either historical canonical evidence id or any current canonical evidence
     assert any(eid.startswith("EVD-CAN-") for eid in evidence_ids)
     provenance = backend.get_provenance(finding_id)
@@ -444,4 +449,5 @@ def test_real_m13_m12_m14_chain_is_consistent(copilot, backend):
         assert VALID_ENTITY in record.canonical_entity_ids
     finding = backend.get_finding(finding_id)
     assert finding["entity"] == VALID_ENTITY
-    assert finding["status"] in {"AI_GENERATED_LEAD", "ACTIVE"}
+    # M3 fusion marks findings with disagreeing domain evidence CONFLICTED_EVIDENCE (dfap/m3/fusion.py).
+    assert finding["status"] in {"AI_GENERATED_LEAD", "ACTIVE", "CONFLICTED_EVIDENCE"}

@@ -121,17 +121,18 @@ def test_no_python_hash_fallback(service, monkeypatch):
     def boom(*args, **kwargs):
         raise AssertionError("Python hash() was invoked during Graph ML inference!")
 
-    monkeypatch.setattr("builtins.hash", boom)
+    # Patch hash() only around the inference calls: leaving it patched until
+    # teardown breaks pytest's own reporting hooks, which hash objects.
+    with monkeypatch.context() as m:
+        m.setattr("builtins.hash", boom)
+        # Known pair prediction
+        res_sage = service.predict_relationship("ENT_NODE_00", "ENT_NODE_01", model="graphsage")
+        res_tgn = service.predict_relationship("ENT_NODE_00", "ENT_NODE_01", model="tgn")
+        # Unknown pair prediction
+        res_unk = service.predict_relationship("UNKNOWN_NODE", "ENT_NODE_01", model="tgn")
 
-    # Known pair prediction
-    res_sage = service.predict_relationship("ENT_NODE_00", "ENT_NODE_01", model="graphsage")
     assert res_sage["prediction_status"] == "PREDICTED"
-
-    res_tgn = service.predict_relationship("ENT_NODE_00", "ENT_NODE_01", model="tgn")
     assert res_tgn["prediction_status"] == "PREDICTED"
-
-    # Unknown pair prediction
-    res_unk = service.predict_relationship("UNKNOWN_NODE", "ENT_NODE_01", model="tgn")
     assert res_unk["status"] == "UNAVAILABLE"
 
 

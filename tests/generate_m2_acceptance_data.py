@@ -57,4 +57,4 @@ def generate_fixtures(output_dir):
     entities_df.to_parquet(os.path.join(output_dir, "resolved_entities.parquet"))
     
 if __name__ == "__main__":
-    generate_fixtures("/home/samrogerx/Documents/DFAP/tests/fixtures")
+    generate_fixtures(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "m2_acceptance"))

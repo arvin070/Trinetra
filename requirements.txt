@@ -1,0 +1,20 @@
+# DFAP Python dependencies. Versions are those the test suite was verified with.
+# Splink is pinned below 5: dfap/linkage.py uses the Splink 4 Linker(db_api=...) API.
+pandas>=3.1
+numpy>=2.5
+pyarrow>=26.0
+scipy>=1.18
+scikit-learn>=1.9
+duckdb>=2.0
+splink>=4.0.17,<5
+python-igraph>=1.0
+python-dateutil>=2.9
+fastapi>=0.165
+pydantic>=2.14
+uvicorn>=0.55
+httpx>=0.29
+stumpy>=1.14
+shap>=0.54
+torch>=2.15
+torch-geometric>=2.8
+pytest>=9.2

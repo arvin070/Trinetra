@@ -1,3 +1,11 @@
 #!/usr/bin/env bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec "$SCRIPT_DIR/venv/bin/python" -m dfap.wp4.cli "$@"
+# Prefer the project venv; fall back to an active virtualenv, then python3.
+if [ -x "$SCRIPT_DIR/venv/bin/python" ]; then
+    PYTHON="$SCRIPT_DIR/venv/bin/python"
+elif [ -n "$VIRTUAL_ENV" ] && [ -x "$VIRTUAL_ENV/bin/python" ]; then
+    PYTHON="$VIRTUAL_ENV/bin/python"
+else
+    PYTHON="${PYTHON:-python3}"
+fi
+exec "$PYTHON" -m dfap.wp4.cli "$@"

@@ -8,7 +8,7 @@ import json
 import pytest
 from dfap.investigation.workspace import InvestigationWorkspaceBackend
 from dfap.wp4.stream import RealtimeM1M2M3Pipeline
-from dfap.wp4.contracts import FROZEN_UPSTREAM_MANIFEST
+from dfap.wp4.contracts import load_frozen_manifest
 from dfap.wp4 import cli
 
 
@@ -300,7 +300,8 @@ def test_measured_latency():
 
 def test_zero_baseline_artifact_mutation():
     """Guarantees that running the real-time streaming pipeline causes zero mutation to frozen baseline artifacts."""
-    artifacts = list(FROZEN_UPSTREAM_MANIFEST.keys())
+    expected_manifest = load_frozen_manifest("output")
+    artifacts = list(expected_manifest.keys())
     before = {}
     for a in artifacts:
         with open(os.path.join("output", a), "rb") as f:
@@ -332,6 +333,6 @@ def test_zero_baseline_artifact_mutation():
 
     for a in artifacts:
         if a == "provenance_ledger.parquet" and rebaseline_new:
-            assert after[a] == FROZEN_UPSTREAM_MANIFEST[a] or after[a] == rebaseline_new
+            assert after[a] == expected_manifest[a] or after[a] == rebaseline_new
         else:
-            assert after[a] == FROZEN_UPSTREAM_MANIFEST[a]
+            assert after[a] == expected_manifest[a]

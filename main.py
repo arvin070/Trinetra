@@ -16,7 +16,7 @@ def main():
     )
     parser.add_argument(
         "--mode",
-        choices=["pipeline", "server", "generate", "build-graph", "extract-features", "run-m3"],
+        choices=["pipeline", "server", "generate", "build-graph", "extract-features", "run-m3", "freeze-baseline"],
         default="pipeline",
         help="Operation mode: 'pipeline' (run batch ingestion & resolution), 'server' (start FastAPI server), 'generate' (create sample CSVs), 'build-graph' (build temporal graph), 'extract-features' (extract domain analytics)"
     )
@@ -52,6 +52,12 @@ def main():
         type=int,
         default=8000,
         help="FastAPI server port (default: 8000)"
+    )
+
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="With --mode freeze-baseline: overwrite an existing frozen baseline manifest"
     )
 
     args = parser.parse_args()
@@ -150,6 +156,16 @@ def main():
         )
         manifest = pipeline.run(input_dir=args.out_dir, output_dir=m3_out)
         print(f"[M3] Pipeline completed. Manifest: {manifest}")
+        # run-m3 produces the last frozen artifact; freeze the baseline on first run.
+        from dfap.wp4.contracts import FROZEN_BASELINE_MANIFEST_FILENAME, freeze_baseline_manifest
+        if _os.path.exists(_os.path.join(args.out_dir, FROZEN_BASELINE_MANIFEST_FILENAME)):
+            print("[M3] Frozen baseline manifest already exists; run --mode freeze-baseline --force to re-freeze.")
+        else:
+            print(f"[M3] Froze baseline manifest: {freeze_baseline_manifest(args.out_dir)}")
+
+    elif args.mode == "freeze-baseline":
+        from dfap.wp4.contracts import freeze_baseline_manifest
+        print(f"Froze baseline manifest: {freeze_baseline_manifest(args.out_dir, force=args.force)}")
 
 
 

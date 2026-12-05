@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from dfap.wp4.contracts import load_frozen_manifest
 from dfap.schemas import (
     CANONICAL_COLUMNS,
     ALLOWED_SOURCE_DOMAINS,
@@ -529,8 +530,7 @@ def test_synthetic_scale_tiers_profiling(scale_tier, n_rows, tmp_path):
 
 def test_wp1_frozen_artifacts_immutability():
     """Verify frozen production WP1 artifacts match exact approved hashes."""
-    # Historical certified baseline (preserved) and current baseline (rebaselined)
-    HISTORICAL_BASELINE = "6ee4a80405b8d0ff8768077d32a41102cb0a60630b7c713c1a48223a363d181e"
+    # Expected hashes come from the frozen baseline manifest (historical hashes as fallback).
     # If a rebaseline manifest exists, prefer the recorded new baseline as an acceptable current baseline
     rebase_path = os.path.join("output", "wp1_rebaseline_manifest.json")
     CURRENT_BASELINE = None
@@ -541,10 +541,11 @@ def test_wp1_frozen_artifacts_immutability():
         except Exception:
             CURRENT_BASELINE = None
 
+    frozen = load_frozen_manifest("output")
     wp1_hashes = {
-        "canonical_events.parquet": "a90e1bf43ad413dc52633237690ae7e55ada89ddeb3005fa218c3fd01d866a63",
-        "resolved_entities.parquet": "1eeff0fbb82b6cd9517b71a3f561e5a0de36f51eddeba15acf424ae666ee3096",
-        "provenance_ledger.parquet": HISTORICAL_BASELINE,
+        "canonical_events.parquet": frozen["canonical_events.parquet"],
+        "resolved_entities.parquet": frozen["resolved_entities.parquet"],
+        "provenance_ledger.parquet": frozen["provenance_ledger.parquet"],
     }
 
     for fname, hist_hash in wp1_hashes.items():

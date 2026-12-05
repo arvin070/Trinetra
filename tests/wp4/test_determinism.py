@@ -57,12 +57,14 @@ def test_cytoscape_byte_determinism():
 
 def test_cross_process_subprocess_determinism():
     """Execute evidence resolution in two independent Python subprocesses and verify exact byte equality."""
+    # M3 finding IDs are generated per pipeline run, so take one from the current artifacts.
+    finding_id = WP4Service(data_dir="output").list_findings()[0]["finding_id"]
     cmd = [
         sys.executable,
         "-m",
         "dfap.wp4.cli",
         "evidence",
-        "FND_F7F1AEA41A06"
+        finding_id
     ]
     
     proc1 = subprocess.run(cmd, capture_output=True, text=True, check=True)

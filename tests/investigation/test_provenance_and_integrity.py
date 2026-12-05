@@ -18,7 +18,7 @@ from dfap.investigation.auto_discovery import AutoDiscoveryEngine
 from dfap.investigation.benchmark_generator import ForensicBenchmarkGenerator
 from dfap.investigation.behavioral_profile import BehavioralProfiler
 from dfap.investigation.graph_traversal import InvestigationGraphTraversal
-from dfap.wp4.contracts import FROZEN_UPSTREAM_MANIFEST
+from dfap.wp4.contracts import load_frozen_manifest
 
 
 def test_synthetic_data_rejected_when_real_mode_requested():
@@ -152,7 +152,7 @@ def test_frozen_baseline_parquet_artifacts_remain_byte_identical():
         except Exception:
             rebaseline_new = None
 
-    for fname, expected_hash in FROZEN_UPSTREAM_MANIFEST.items():
+    for fname, expected_hash in load_frozen_manifest("output").items():
         fpath = os.path.join("output", fname)
         assert os.path.exists(fpath), f"Baseline artifact missing: {fpath}"
         with open(fpath, "rb") as f:

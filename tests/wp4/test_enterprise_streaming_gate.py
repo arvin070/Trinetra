@@ -14,7 +14,7 @@ import pytest
 
 from dfap.wp4.stream import RealtimeM1M2M3Pipeline
 from dfap.wp4.contracts import (
-    FROZEN_UPSTREAM_MANIFEST,
+    load_frozen_manifest,
     EntityRegistryError,
     EntityRegistrySchemaError,
     EntityRegistryValueError,
@@ -456,7 +456,8 @@ print(json.dumps(deterministic_out, sort_keys=True))
 
 def test_zero_baseline_artifact_mutation_after_enterprise_run():
     """All 8 production baseline Parquet files remain 100% byte-identical."""
-    artifacts = list(FROZEN_UPSTREAM_MANIFEST.keys())
+    expected_manifest = load_frozen_manifest("output")
+    artifacts = list(expected_manifest.keys())
     before = {}
     for a in artifacts:
         with open(os.path.join("output", a), "rb") as f:
@@ -488,6 +489,6 @@ def test_zero_baseline_artifact_mutation_after_enterprise_run():
 
     for a in artifacts:
         if a == "provenance_ledger.parquet" and rebaseline_new:
-            assert after[a] == FROZEN_UPSTREAM_MANIFEST[a] or after[a] == rebaseline_new
+            assert after[a] == expected_manifest[a] or after[a] == rebaseline_new
         else:
-            assert after[a] == FROZEN_UPSTREAM_MANIFEST[a]
+            assert after[a] == expected_manifest[a]

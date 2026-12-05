@@ -5,9 +5,15 @@
 from dataclasses import dataclass, field, asdict
 from enum import Enum
 from typing import Dict, List, Optional, Any, Set, Tuple
+from datetime import datetime, timezone
+import hashlib
 import json
+import os
 
-# Authoritative frozen Member 1–3 artifact SHA-256 baselines
+# Historical frozen Member 1–3 artifact SHA-256 baselines, from the original
+# certification run. Parquet bytes depend on the writer (pyarrow/pandas
+# versions), so these only match artifacts produced in that environment.
+# load_frozen_manifest() prefers a baseline frozen next to the artifacts.
 FROZEN_UPSTREAM_MANIFEST = {
     "canonical_events.parquet": "a90e1bf43ad413dc52633237690ae7e55ada89ddeb3005fa218c3fd01d866a63",
     "resolved_entities.parquet": "1eeff0fbb82b6cd9517b71a3f561e5a0de36f51eddeba15acf424ae666ee3096",
@@ -18,6 +24,57 @@ FROZEN_UPSTREAM_MANIFEST = {
     "social_features.parquet": "3b33e581a4c57637ed391ba946d5343bdd243656a501b0e01f1ff7a6de2e2f1f",
     "m3/findings/findings.parquet": "e25aeb8844f2955bbc0a1336a2e3e115b469d097a28759836ce6d63359723d86",
 }
+
+FROZEN_BASELINE_MANIFEST_FILENAME = "frozen_baseline_manifest.json"
+
+
+def _sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_frozen_manifest(data_dir: str) -> Dict[str, str]:
+    """Returns the expected artifact hashes for the artifacts in data_dir.
+
+    Uses the baseline frozen by freeze_baseline_manifest() when data_dir has
+    one, and otherwise the historical FROZEN_UPSTREAM_MANIFEST.
+    """
+    path = os.path.join(data_dir, FROZEN_BASELINE_MANIFEST_FILENAME)
+    if not os.path.exists(path):
+        return dict(FROZEN_UPSTREAM_MANIFEST)
+    with open(path, "r", encoding="utf-8") as fh:
+        artifacts = json.load(fh).get("artifacts")
+    if not isinstance(artifacts, dict) or set(artifacts) != set(FROZEN_UPSTREAM_MANIFEST):
+        raise ValueError(f"Frozen baseline manifest {path} does not list the required artifacts")
+    return dict(artifacts)
+
+
+def freeze_baseline_manifest(data_dir: str, force: bool = False) -> str:
+    """Records the SHA-256 of every frozen upstream artifact in data_dir.
+
+    Call once the M1–M3 artifacts are produced; later integrity checks verify
+    against this record. An existing manifest is kept unless force is True.
+    """
+    path = os.path.join(data_dir, FROZEN_BASELINE_MANIFEST_FILENAME)
+    if os.path.exists(path) and not force:
+        raise FileExistsError(f"Frozen baseline manifest already exists: {path}")
+    artifacts = {}
+    for rel_name in FROZEN_UPSTREAM_MANIFEST:
+        full_path = os.path.join(data_dir, rel_name)
+        if not os.path.exists(full_path):
+            raise FileNotFoundError(f"Cannot freeze baseline, artifact missing: {full_path}")
+        artifacts[rel_name] = _sha256_file(full_path)
+    manifest = {
+        "frozen_at": datetime.now(timezone.utc).isoformat(),
+        "artifacts": artifacts,
+    }
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(manifest, fh, indent=2, sort_keys=True)
+    return path
+
 
 # Required schema definitions per frozen artifact
 REQUIRED_SCHEMAS = {

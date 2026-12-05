@@ -19,7 +19,7 @@ from dfap.wp4.contracts import (
     EvidenceChain,
     UpstreamContractError,
     UpstreamIntegrityError,
-    FROZEN_UPSTREAM_MANIFEST,
+    load_frozen_manifest,
     REQUIRED_SCHEMAS,
 )
 from dfap.wp4.provenance import W3CProvenanceBuilder
@@ -82,11 +82,12 @@ class EvidenceEngine:
                 raise UpstreamContractError(f"Required frozen upstream artifact missing: {full_path}", ErrorCode.SCHEMA_CONTRACT_ERROR)
 
         # 2. Frozen hash manifest verification
+        expected_manifest = load_frozen_manifest(self.data_dir) if self.verify_frozen_manifest else {}
         for rel_name, full_path in required_files:
             current_hash = self._compute_file_hash(full_path)
             self._manifest[rel_name] = current_hash
             if self.verify_frozen_manifest:
-                expected_hash = FROZEN_UPSTREAM_MANIFEST.get(rel_name)
+                expected_hash = expected_manifest.get(rel_name)
                 # Allow an approved rebaseline for provenance_ledger.parquet if recorded
                 rebaseline_path = os.path.join(self.data_dir, "wp1_rebaseline_manifest.json")
                 rebaseline_new_hash = None

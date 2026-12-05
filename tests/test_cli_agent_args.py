@@ -1,10 +1,15 @@
 import pytest
 import subprocess
 import json
+import sys
+
+# Invoke the CLI module with the interpreter running the tests, so the test
+# does not depend on a ./venv existing next to the dfap-cli wrapper.
+CLI = [sys.executable, "-m", "dfap.wp4.cli"]
 
 def test_agent_investigate_args():
     cmd1 = [
-        "./dfap-cli",
+        *CLI,
         "agent",
         "investigate",
         "Why was ENT_DFAP_4DOM_001 flagged?",
@@ -18,7 +23,7 @@ def test_agent_investigate_args():
 
 def test_agent_investigate_args_2():
     cmd2 = [
-        "./dfap-cli",
+        *CLI,
         "agent",
         "investigate",
         "Why is this finding high risk?",

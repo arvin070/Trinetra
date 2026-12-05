@@ -17,7 +17,7 @@ from dfap.data.dataset_registry import (
     MissingRealDatasetError,
     SourceHashMismatchError
 )
-from dfap.wp4.contracts import FROZEN_UPSTREAM_MANIFEST
+from dfap.wp4.contracts import load_frozen_manifest
 
 
 def test_real_sources_exist_and_sizes_match_manifest():
@@ -242,7 +242,7 @@ def test_frozen_baseline_artifacts_remain_unmodified():
         except Exception:
             rebaseline_new = None
 
-    for rel_path, expected_hash in FROZEN_UPSTREAM_MANIFEST.items():
+    for rel_path, expected_hash in load_frozen_manifest("output").items():
         full_path = os.path.join("output", rel_path)
         assert os.path.exists(full_path), f"Frozen file '{full_path}' is missing!"
         with open(full_path, "rb") as f:

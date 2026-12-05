@@ -9,15 +9,18 @@ from dfap.graph import DFAPGraphService
 from dfap.features import DomainAnalyticsService
 from tests.generate_m2_acceptance_data import generate_fixtures
 
+FIXTURE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "m2_acceptance")
+
+
 @pytest.fixture(scope="session", autouse=True)
 def setup_fixtures():
-    generate_fixtures("/home/samrogerx/Documents/DFAP/tests/fixtures")
+    generate_fixtures(FIXTURE_DIR)
 
 @pytest.fixture
 def graph_service():
     gs = DFAPGraphService()
-    events_path = "/home/samrogerx/Documents/DFAP/tests/fixtures/canonical_events.parquet"
-    entities_path = "/home/samrogerx/Documents/DFAP/tests/fixtures/resolved_entities.parquet"
+    events_path = os.path.join(FIXTURE_DIR, "canonical_events.parquet")
+    entities_path = os.path.join(FIXTURE_DIR, "resolved_entities.parquet")
     gs.load_graph_from_parquet(events_path, entities_path)
     return gs
 

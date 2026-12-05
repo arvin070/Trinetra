@@ -30,6 +30,28 @@ from tests.generate_er_benchmark import generate_er_labelled_benchmark
 from tests.generate_high_frequency_temporal_benchmark import generate_high_frequency_temporal_benchmark
 from tests.test_m3_ablation import pr_auc
 
+TEMPORAL_MODEL_DIR = "output/models"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def trained_temporal_model():
+    """Trains the temporal predictor on the seeded benchmark when no artifacts exist.
+
+    The temporal tests load versioned artifacts from output/models, which is
+    gitignored, so a fresh checkout has nothing to load. Training is
+    deterministic (fixed benchmark seed and model seeds) and takes seconds.
+    """
+    predictor = TemporalPredictor(model_dir=TEMPORAL_MODEL_DIR)
+    try:
+        predictor.load_artifacts()
+        return
+    except FileNotFoundError:
+        pass
+    meta = generate_high_frequency_temporal_benchmark(output_dir="output/temporal_benchmark", random_seed=42)
+    events_df = pd.read_parquet(meta["events_path"])
+    predictor.train_and_evaluate(events_df)
+    predictor.save_artifacts()
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 # 1. ENTERPRISE PERSISTENT & BOUNDED GRAPH STATE TESTS
