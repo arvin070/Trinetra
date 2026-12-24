@@ -348,7 +348,8 @@ def test_realtime_and_assistant_are_case_scoped(w):
     with pytest.raises(AuthorizationDenied):
         a.ask(credential=w.tok["inv1"], case_id=w.case_b, question="Summarize the case")
     conv = a.create_conversation(credential=w.tok["inv2"], case_id=w.case_b)
-    with pytest.raises(Exception):
+    from dfap.trinetra.errors import NotFound
+    with pytest.raises(NotFound):
         a.get_conversation(credential=w.tok["inv1"], case_id=w.case_a, conversation_id=conv["conversation_id"])
     a.index.ensure(w.case_a)
     hits = a.index.search(w.case_a, "phone +15556100001 imei", permissions=frozenset({"VERIFY_EVIDENCE"}),

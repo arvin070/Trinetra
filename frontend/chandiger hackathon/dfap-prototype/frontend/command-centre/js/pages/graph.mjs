@@ -18,13 +18,13 @@ export async function render(ctx) {
         h('p', 'Click a node to explore it. Scroll or +/− to zoom, drag to pan, arrow keys move between nodes, 0 fits.'))),
     controls, h('div', { class: 'split' }, h('div', stage), side));
 
-    const data = await section(stage, () => api.get(`${B}/visualization`, { query: { max_nodes: 2000 } }), () => h('span'),
+    const data = await section(stage, () => api.get(`${B}/visualization`, { query: { max_nodes: 2000, include_record_ids: false } }), () => h('span'),
         { empty: 'No graph yet: run the investigation workflow.' });
     if (!data || !data.nodes) return;
     const nodes = data.nodes.map((n) => ({ id: n.data.id, label: n.data.label, type: n.data.node_type,
         contested: !!(n.data.metadata && n.data.metadata.contested) }));
     const edges = data.edges.map((e) => ({ id: e.data.id, source: e.data.source, target: e.data.target,
-        type: e.data.relationship_type, status: e.data.relationship_status, refs: e.data.evidence_event_ids || [] }));
+        type: e.data.relationship_type, status: e.data.relationship_status, refs: e.data.evidence_event_ids || [], count: (e.data.metadata || {}).evidence_count ?? (e.data.evidence_event_ids || []).length }));
     clear(stage);
     const canvas = h('canvas', { tabindex: 0, role: 'img', 'aria-label': `Knowledge graph with ${nodes.length} entities and ${edges.length} relationships. Use the table for a text view.` });
     stage.append(canvas, h('div', { class: 'graph-legend' }, ...['OBSERVED', 'INFERRED', 'CANDIDATE', 'DISPUTED'].map((s) =>
@@ -86,7 +86,7 @@ export async function render(ctx) {
                 ['First / last seen', `${utc(node.first_seen)} / ${utc(node.last_seen)}`], ['Disputed', node.disputed ? 'yes' : 'no']]),
             h('h3', `Relationships (${links.length})`), table({ rows: links, pageSize: 8, caption: 'Node relationships', onSelect: (e) => showEdge(e), columns: [
                 { label: 'With', render: (e) => label(e.source === n.id ? e.target : e.source) }, { label: 'Type', render: (e) => humanize(e.type) },
-                { label: 'Basis', render: (e) => badge(e.status) }, { label: 'Records', num: true, render: (e) => e.refs.length },
+                { label: 'Basis', render: (e) => badge(e.status) }, { label: 'Records', num: true, render: (e) => e.count },
             ] }), h('button', { onclick: () => { view.select(null); } }, 'Back to overview'));
         });
     }
@@ -95,7 +95,7 @@ export async function render(ctx) {
         await section(side, () => api.get(`${B}/edges/${e.id}`), (d) => {
             const edge = d.edge || d;
             return card(`${label(e.source)} → ${label(e.target)}`, kv([['Relationship', humanize(e.type)], ['Basis', badge(e.status)],
-                ['What the basis means', (EDGE_STYLE[e.status] || EDGE_STYLE.CANDIDATE).label], ['Evidence records', edge.evidence_count ?? e.refs.length],
+                ['What the basis means', (EDGE_STYLE[e.status] || EDGE_STYLE.CANDIDATE).label], ['Evidence records', edge.evidence_count ?? e.count],
                 ['Contradicting evidence', (edge.contradicting_evidence || []).length]]),
             h('h3', 'Cited records'), table({ rows: edge.evidence_refs || [], pageSize: 8, caption: 'Edge evidence', columns: [
                 { label: 'Evidence', render: (r) => h('code', r.evidence_id) }, { label: 'Record', render: (r) => h('code', shortHash(r.record_id, 16)) },

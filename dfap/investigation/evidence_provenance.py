@@ -113,7 +113,7 @@ class CanonicalEvidenceRecord:
         self.ingestion_timestamp = ingestion_timestamp
         self.derivation_method = derivation_method
         self.derivation_version = derivation_version
-        self.confidence = float(np.clip(confidence, 0.0, 1.0)) if "np" in globals() else float(confidence)
+        self.confidence = float(np.clip(confidence, 0.0, 1.0)) if "np" in globals() else float(confidence)  # noqa: F821 - guarded optional numpy
         self.evidence_quality = float(evidence_quality)
         self.temporal_semantics = temporal_semantics
         self.parent_evidence_ids = sorted(list(set(parent_evidence_ids or [])))

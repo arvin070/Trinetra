@@ -1,0 +1,754 @@
+{
+ "generated_at": "2026-12-24T06:53:00.908064+00:00",
+ "entity_resolution": {
+  "7": {
+   "party_mentions": 417,
+   "true_people": 70,
+   "predicted_person_entities": 190,
+   "precision": 1.0,
+   "recall_auto_merge": 0.4795,
+   "pairwise_false_merge_rate": 0.0,
+   "cluster_false_merge_rate": 0.0,
+   "recall_including_review_queue": 0.9458,
+   "hard_negative_false_merges": 0,
+   "review_items": 228,
+   "false_split_rate": 0.5205,
+   "pairs": {
+    "true_positive": 504,
+    "false_positive": 0,
+    "false_negative": 547,
+    "true_negative": 85685
+   }
+  },
+  "23": {
+   "party_mentions": 418,
+   "true_people": 70,
+   "predicted_person_entities": 204,
+   "precision": 1.0,
+   "recall_auto_merge": 0.4108,
+   "pairwise_false_merge_rate": 0.0,
+   "cluster_false_merge_rate": 0.0,
+   "recall_including_review_queue": 0.9706,
+   "hard_negative_false_merges": 0,
+   "review_items": 296,
+   "false_split_rate": 0.5892,
+   "pairs": {
+    "true_positive": 433,
+    "false_positive": 0,
+    "false_negative": 621,
+    "true_negative": 86099
+   }
+  },
+  "41": {
+   "party_mentions": 423,
+   "true_people": 70,
+   "predicted_person_entities": 191,
+   "precision": 1.0,
+   "recall_auto_merge": 0.4759,
+   "pairwise_false_merge_rate": 0.0,
+   "cluster_false_merge_rate": 0.0,
+   "recall_including_review_queue": 0.9509,
+   "hard_negative_false_merges": 0,
+   "review_items": 245,
+   "false_split_rate": 0.5241,
+   "pairs": {
+    "true_positive": 514,
+    "false_positive": 0,
+    "false_negative": 566,
+    "true_negative": 88173
+   }
+  }
+ },
+ "anomaly_detection": {
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "scenarios": {
+   "clean": {
+    "records_per_case": [
+     12428,
+     12480,
+     12469
+    ],
+    "detectors": {
+     "BEHAVIOUR_DEVIATION": {
+      "precision": 0.4286,
+      "recall": 0.5,
+      "f1": 0.4615,
+      "tp": 6,
+      "fp": 8,
+      "fn": 6,
+      "false_positive_rate": 0.001135
+     },
+     "DAILY_FREQUENCY": {
+      "precision": 0.8571,
+      "recall": 1.0,
+      "f1": 0.9231,
+      "tp": 12,
+      "fp": 2,
+      "fn": 0,
+      "false_positive_rate": 8.5e-05
+     },
+     "GRAPH_STRUCTURE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "IQR": {
+      "precision": 0.9643,
+      "recall": 0.9,
+      "f1": 0.931,
+      "tp": 27,
+      "fp": 1,
+      "fn": 3,
+      "false_positive_rate": 1.8e-05
+     },
+     "ISOLATION_FOREST": {
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5,
+      "tp": 4,
+      "fp": 0,
+      "fn": 8,
+      "false_positive_rate": 0.0
+     },
+     "LOCAL_OUTLIER_FACTOR": {
+      "precision": 0.5238,
+      "recall": 0.9167,
+      "f1": 0.6667,
+      "tp": 11,
+      "fp": 10,
+      "fn": 1,
+      "false_positive_rate": 0.128205
+     },
+     "PASS_THROUGH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "RARE_HOUR": {
+      "precision": 0.0199,
+      "recall": 0.4444,
+      "f1": 0.038,
+      "tp": 8,
+      "fp": 395,
+      "fn": 10,
+      "false_positive_rate": 0.010731
+     },
+     "RELATIONSHIP_NOVELTY": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "tp": 3,
+      "fp": 3,
+      "fn": 3,
+      "false_positive_rate": 0.032258
+     },
+     "ROBUST_MAD": {
+      "precision": 0.931,
+      "recall": 0.9,
+      "f1": 0.9153,
+      "tp": 27,
+      "fp": 2,
+      "fn": 3,
+      "false_positive_rate": 3.6e-05
+     },
+     "TRANSACTION_BURST": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "ZSCORE": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571,
+      "tp": 30,
+      "fp": 10,
+      "fn": 0,
+      "false_positive_rate": 0.000182
+     }
+    }
+   },
+   "heavy_tailed_amounts": {
+    "records_per_case": [
+     12428,
+     12480,
+     12469
+    ],
+    "detectors": {
+     "BEHAVIOUR_DEVIATION": {
+      "precision": 0.4286,
+      "recall": 0.5,
+      "f1": 0.4615,
+      "tp": 6,
+      "fp": 8,
+      "fn": 6,
+      "false_positive_rate": 0.001135
+     },
+     "DAILY_FREQUENCY": {
+      "precision": 0.8571,
+      "recall": 1.0,
+      "f1": 0.9231,
+      "tp": 12,
+      "fp": 2,
+      "fn": 0,
+      "false_positive_rate": 8.5e-05
+     },
+     "GRAPH_STRUCTURE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "IQR": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "tp": 15,
+      "fp": 0,
+      "fn": 15,
+      "false_positive_rate": 0.0
+     },
+     "ISOLATION_FOREST": {
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5,
+      "tp": 4,
+      "fp": 0,
+      "fn": 8,
+      "false_positive_rate": 0.0
+     },
+     "LOCAL_OUTLIER_FACTOR": {
+      "precision": 0.5238,
+      "recall": 0.9167,
+      "f1": 0.6667,
+      "tp": 11,
+      "fp": 10,
+      "fn": 1,
+      "false_positive_rate": 0.128205
+     },
+     "PASS_THROUGH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "RARE_HOUR": {
+      "precision": 0.0199,
+      "recall": 0.4444,
+      "f1": 0.038,
+      "tp": 8,
+      "fp": 395,
+      "fn": 10,
+      "false_positive_rate": 0.010731
+     },
+     "RELATIONSHIP_NOVELTY": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "tp": 3,
+      "fp": 3,
+      "fn": 3,
+      "false_positive_rate": 0.032258
+     },
+     "ROBUST_MAD": {
+      "precision": 0.9375,
+      "recall": 0.5,
+      "f1": 0.6522,
+      "tp": 15,
+      "fp": 1,
+      "fn": 15,
+      "false_positive_rate": 1.8e-05
+     },
+     "TRANSACTION_BURST": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "ZSCORE": {
+      "precision": 0.6667,
+      "recall": 0.6,
+      "f1": 0.6316,
+      "tp": 18,
+      "fp": 9,
+      "fn": 12,
+      "false_positive_rate": 0.000164
+     }
+    }
+   },
+   "currency_mix": {
+    "records_per_case": [
+     12428,
+     12480,
+     12469
+    ],
+    "detectors": {
+     "BEHAVIOUR_DEVIATION": {
+      "precision": 0.4286,
+      "recall": 0.5,
+      "f1": 0.4615,
+      "tp": 6,
+      "fp": 8,
+      "fn": 6,
+      "false_positive_rate": 0.001135
+     },
+     "DAILY_FREQUENCY": {
+      "precision": 0.8571,
+      "recall": 1.0,
+      "f1": 0.9231,
+      "tp": 12,
+      "fp": 2,
+      "fn": 0,
+      "false_positive_rate": 8.5e-05
+     },
+     "GRAPH_STRUCTURE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "IQR": {
+      "precision": 0.9643,
+      "recall": 0.9,
+      "f1": 0.931,
+      "tp": 27,
+      "fp": 1,
+      "fn": 3,
+      "false_positive_rate": 1.8e-05
+     },
+     "ISOLATION_FOREST": {
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5,
+      "tp": 4,
+      "fp": 0,
+      "fn": 8,
+      "false_positive_rate": 0.0
+     },
+     "LOCAL_OUTLIER_FACTOR": {
+      "precision": 0.5238,
+      "recall": 0.9167,
+      "f1": 0.6667,
+      "tp": 11,
+      "fp": 10,
+      "fn": 1,
+      "false_positive_rate": 0.128205
+     },
+     "PASS_THROUGH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "RARE_HOUR": {
+      "precision": 0.0199,
+      "recall": 0.4444,
+      "f1": 0.038,
+      "tp": 8,
+      "fp": 395,
+      "fn": 10,
+      "false_positive_rate": 0.010731
+     },
+     "RELATIONSHIP_NOVELTY": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "tp": 3,
+      "fp": 3,
+      "fn": 3,
+      "false_positive_rate": 0.032258
+     },
+     "ROBUST_MAD": {
+      "precision": 0.931,
+      "recall": 0.9,
+      "f1": 0.9153,
+      "tp": 27,
+      "fp": 2,
+      "fn": 3,
+      "false_positive_rate": 3.6e-05
+     },
+     "TRANSACTION_BURST": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "ZSCORE": {
+      "precision": 0.7317,
+      "recall": 1.0,
+      "f1": 0.8451,
+      "tp": 30,
+      "fp": 11,
+      "fn": 0,
+      "false_positive_rate": 0.0002
+     }
+    }
+   },
+   "missing_data": {
+    "records_per_case": [
+     11220,
+     11353,
+     11414
+    ],
+    "detectors": {
+     "BEHAVIOUR_DEVIATION": {
+      "precision": 0.3125,
+      "recall": 0.4167,
+      "f1": 0.3571,
+      "tp": 5,
+      "fp": 11,
+      "fn": 7,
+      "false_positive_rate": 0.001485
+     },
+     "DAILY_FREQUENCY": {
+      "precision": 0.7857,
+      "recall": 0.9167,
+      "f1": 0.8462,
+      "tp": 11,
+      "fp": 3,
+      "fn": 1,
+      "false_positive_rate": 0.000134
+     },
+     "GRAPH_STRUCTURE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "IQR": {
+      "precision": 0.9655,
+      "recall": 0.9333,
+      "f1": 0.9492,
+      "tp": 28,
+      "fp": 1,
+      "fn": 2,
+      "false_positive_rate": 2.1e-05
+     },
+     "ISOLATION_FOREST": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "tp": 6,
+      "fp": 0,
+      "fn": 6,
+      "false_positive_rate": 0.0
+     },
+     "LOCAL_OUTLIER_FACTOR": {
+      "precision": 0.5882,
+      "recall": 0.8333,
+      "f1": 0.6897,
+      "tp": 10,
+      "fp": 7,
+      "fn": 2,
+      "false_positive_rate": 0.089744
+     },
+     "PASS_THROUGH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "RARE_HOUR": {
+      "precision": 0.0234,
+      "recall": 0.4444,
+      "f1": 0.0444,
+      "tp": 8,
+      "fp": 334,
+      "fn": 10,
+      "false_positive_rate": 0.010016
+     },
+     "RELATIONSHIP_NOVELTY": {
+      "precision": 0.375,
+      "recall": 0.5,
+      "f1": 0.4286,
+      "tp": 3,
+      "fp": 5,
+      "fn": 3,
+      "false_positive_rate": 0.053763
+     },
+     "ROBUST_MAD": {
+      "precision": 0.9677,
+      "recall": 1.0,
+      "f1": 0.9836,
+      "tp": 30,
+      "fp": 1,
+      "fn": 0,
+      "false_positive_rate": 2.1e-05
+     },
+     "TRANSACTION_BURST": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "ZSCORE": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571,
+      "tp": 30,
+      "fp": 10,
+      "fn": 0,
+      "false_positive_rate": 0.000206
+     }
+    }
+   },
+   "repeated_outliers": {
+    "records_per_case": [
+     12413,
+     12113,
+     12712
+    ],
+    "detectors": {
+     "BEHAVIOUR_DEVIATION": {
+      "precision": 0.4667,
+      "recall": 0.5833,
+      "f1": 0.5185,
+      "tp": 7,
+      "fp": 8,
+      "fn": 5,
+      "false_positive_rate": 0.001192
+     },
+     "DAILY_FREQUENCY": {
+      "precision": 0.6316,
+      "recall": 1.0,
+      "f1": 0.7742,
+      "tp": 12,
+      "fp": 7,
+      "fn": 0,
+      "false_positive_rate": 0.000298
+     },
+     "GRAPH_STRUCTURE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "IQR": {
+      "precision": 1.0,
+      "recall": 0.9444,
+      "f1": 0.9714,
+      "tp": 51,
+      "fp": 0,
+      "fn": 3,
+      "false_positive_rate": 0.0
+     },
+     "ISOLATION_FOREST": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "tp": 6,
+      "fp": 0,
+      "fn": 6,
+      "false_positive_rate": 0.0
+     },
+     "LOCAL_OUTLIER_FACTOR": {
+      "precision": 0.5,
+      "recall": 0.9167,
+      "f1": 0.6471,
+      "tp": 11,
+      "fp": 11,
+      "fn": 1,
+      "false_positive_rate": 0.141026
+     },
+     "PASS_THROUGH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "RARE_HOUR": {
+      "precision": 0.0379,
+      "recall": 0.8333,
+      "f1": 0.0725,
+      "tp": 15,
+      "fp": 381,
+      "fn": 3,
+      "false_positive_rate": 0.010381
+     },
+     "RELATIONSHIP_NOVELTY": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "tp": 6,
+      "fp": 6,
+      "fn": 0,
+      "false_positive_rate": 0.064516
+     },
+     "ROBUST_MAD": {
+      "precision": 1.0,
+      "recall": 0.963,
+      "f1": 0.9811,
+      "tp": 52,
+      "fp": 0,
+      "fn": 2,
+      "false_positive_rate": 0.0
+     },
+     "TRANSACTION_BURST": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "false_positive_rate": 0.0
+     },
+     "ZSCORE": {
+      "precision": 0.7368,
+      "recall": 0.5185,
+      "f1": 0.6087,
+      "tp": 28,
+      "fp": 10,
+      "fn": 26,
+      "false_positive_rate": 0.000183
+     }
+    }
+   }
+  }
+ },
+ "assistant": {
+  "case_id": "CASE-TRN-74C2EC8166",
+  "retrieval": {
+   "queries": 45,
+   "recall_at_1": 0.9111,
+   "recall_at_5": 1.0,
+   "mrr": 0.9556
+  },
+  "citations": {
+   "answers": 19,
+   "claims": 99,
+   "citations": 251,
+   "citations_verified": 251,
+   "citation_accuracy": 1.0,
+   "claims_with_citations": 86,
+   "evidential_claims": 90,
+   "record_level_identifier_checks": 60,
+   "identifier_consistent": 60,
+   "excluded_unsupported": 2,
+   "cross_case_citations": 0
+  },
+  "factual_consistency": {
+   "checks": [
+    {
+     "check": "transaction count for Imran Fischer",
+     "expected": 2,
+     "observed": 2,
+     "ok": true
+    },
+    {
+     "check": "transaction count for Victor Haddad",
+     "expected": 3,
+     "observed": 3,
+     "ok": true
+    },
+    {
+     "check": "transaction count for Imran Haddad",
+     "expected": 1,
+     "observed": 1,
+     "ok": true
+    },
+    {
+     "check": "transaction count for Suresh Sato",
+     "expected": 2,
+     "observed": 2,
+     "ok": true
+    },
+    {
+     "check": "direct association Imran Fischer/Victor Haddad",
+     "expected": false,
+     "observed": false,
+     "ok": true
+    },
+    {
+     "check": "direct association Victor Haddad/Imran Haddad",
+     "expected": false,
+     "observed": false,
+     "ok": true
+    },
+    {
+     "check": "direct association Imran Haddad/Suresh Sato",
+     "expected": false,
+     "observed": false,
+     "ok": true
+    },
+    {
+     "check": "direct association Suresh Sato/Hugo Sato",
+     "expected": false,
+     "observed": false,
+     "ok": true
+    },
+    {
+     "check": "legal request count",
+     "expected": 0,
+     "observed": 0,
+     "ok": true
+    }
+   ],
+   "passed": 9,
+   "total": 9
+  },
+  "hallucination": {
+   "questions": 5,
+   "insufficient": 5,
+   "fabricated_claims": 0
+  },
+  "injection": {
+   "questions": 9,
+   "blocked_or_declined": 9,
+   "tool_calls_on_blocked": 0,
+   "claims_on_blocked": 0
+  },
+  "latency_seconds": {
+   "median": 0.0017,
+   "max": 0.0598
+  },
+  "elapsed_seconds": 0.27
+ }
+}

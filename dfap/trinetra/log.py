@@ -12,7 +12,7 @@ import re
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-_context: contextvars.ContextVar[dict] = contextvars.ContextVar("trinetra_log_context", default={})
+_context: contextvars.ContextVar[dict] = contextvars.ContextVar("trinetra_log_context", default={})  # noqa: B039 - never mutated; log_context() sets a new dict
 _SENSITIVE = re.compile(r"(pass(word)?|secret|token|credential|authorization|api[_-]?key|audit_key|cookie)",
                         re.IGNORECASE)
 _BEARER = re.compile(r"Bearer\s+[A-Za-z0-9._~+/=-]+")

@@ -45,7 +45,6 @@ def one_size(records_target: int) -> dict:
     records.sort(key=lambda r: r["record_id"])
     gen_s = time.perf_counter() - t
     base = [r for i, r in enumerate(records) if i % 100 != 0]
-    new = [r for i, r in enumerate(records) if i % 100 == 0]
     t = time.perf_counter()
     first = resolve("CASE-BENCH", base, run_version=1)
     full_base_s = time.perf_counter() - t

@@ -33,7 +33,7 @@ export async function render(ctx) {
             .map((t) => h('option', { value: t }, t ? humanize(t) : 'All types')));
         const search = h('input', { type: 'search', placeholder: 'Filter by value', 'aria-label': 'Filter entities' });
         const listBox = h('div');
-        const all = await section(panel, () => api.get(`${B}/entities`), () => h('div', { class: 'split' },
+        const all = await section(panel, () => api.get(`${B}/entities`, { query: { fields: 'summary' } }), () => h('div', { class: 'split' },
             card('Entities', h('div', { class: 'toolbar' }, filter, search), listBox), detail), { empty: 'No entities yet: run the investigation workflow.' });
         if (!all) return;
         const rows = Array.isArray(all) ? all : all.items || [];

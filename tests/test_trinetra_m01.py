@@ -16,7 +16,7 @@ from dfap.ldrm_subsystem.integration.case_adapter import MockCaseAdapter
 from dfap.ldrm_subsystem.persistence.repositories import SQLiteRepository
 from dfap.trinetra.api import create_app
 from dfap.trinetra.ingestion import (
-    AdmissionGrant, AuthenticationRequired, CapacityExceeded,
+    AdmissionGrant, CapacityExceeded,
     CaseIngestionService, EvidenceIntegrityError, IngestionLimits, InvalidSource, SourceConflict,
 )
 

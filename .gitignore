@@ -19,3 +19,9 @@ tests/fixtures/m2_acceptance/
 data/ldrm/*.key
 *.pem
 demo-tokens.txt
+
+# M16: coverage data
+.coverage-data/
+.coverage*
+!.coveragerc
+htmlcov/

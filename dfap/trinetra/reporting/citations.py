@@ -77,15 +77,17 @@ def record_tokens(record: dict) -> set[tuple[str, str]]:
 
 
 class CitationEngine:
-    def __init__(self, verification, case_id: str):
+    def __init__(self, verification, case_id: str, *, known_names=None, integrity_cache: dict | None = None):
+        """``known_names`` and ``integrity_cache`` let a caller reuse values it already holds (M16); by default
+        both are computed fresh, exactly as before."""
         self.verification, self.case_id = verification, case_id
         self.repository = verification.repository
-        self._integrity_cache: dict[str, str] = {}
+        self._integrity_cache: dict[str, str] = integrity_cache if integrity_cache is not None else {}
         self._records: dict[str, dict] = {}
         self._evidence: dict[str, dict] = {}
         self.citations: dict[tuple, dict] = {}   # key -> citation entry
         self._load_evidence()
-        self.known_names = self._case_names()
+        self.known_names = list(known_names) if known_names is not None else self._case_names()
 
     def _db(self):
         return self.repository.connection

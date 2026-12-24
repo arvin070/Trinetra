@@ -1,0 +1,12 @@
+# M16: coverage configuration (venv/bin/python -m coverage run -m pytest tests; coverage combine; coverage report)
+[run]
+source = dfap
+parallel = True
+concurrency = thread,multiprocessing
+data_file = .coverage-data/.coverage
+omit =
+    dfap/experiments/*
+
+[report]
+skip_empty = True
+precision = 1

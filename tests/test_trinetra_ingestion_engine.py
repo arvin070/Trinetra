@@ -4,7 +4,6 @@ Synthetic data only (see tests/trinetra_fixtures.py).
 """
 import hashlib
 import io
-import json
 import threading
 import zipfile
 

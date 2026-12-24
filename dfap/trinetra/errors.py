@@ -117,6 +117,18 @@ def install_exception_handlers(app, logger=None) -> None:
         return JSONResponse({"error": "ACCESS_DENIED", "detail": "Access denied",
                              "error_id": error_id}, 403)
 
+    import sqlite3 as _sqlite3
+
+    @app.exception_handler(_sqlite3.OperationalError)
+    @app.exception_handler(_sqlite3.ProgrammingError)
+    async def database_unavailable(request, exc):
+        # M16 resilience: a locked, closed or unreadable database is a temporary service condition, not a crash
+        error_id = new_error_id()
+        log.error("database unavailable", extra={"error_id": error_id, "path": request.url.path,
+                                                 "exception": type(exc).__name__})
+        return JSONResponse({"error": "DATABASE_UNAVAILABLE", "detail": "The case database is temporarily unavailable",
+                             "error_id": error_id}, 503, headers={"Retry-After": "5"})
+
     @app.exception_handler(Exception)
     async def unexpected(request, exc):
         error_id = new_error_id()

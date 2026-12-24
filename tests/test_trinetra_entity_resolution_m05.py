@@ -5,10 +5,8 @@ All data is synthetic (fabricated +1-555 numbers, example.test mail, RFC 5737 / 
 """
 from __future__ import annotations
 
-import json
 import sqlite3
 import threading
-import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -22,7 +20,7 @@ from dfap.trinetra.orchestration.agent import TaskCancelled
 from dfap.trinetra.resolution import similarity as S
 from dfap.trinetra.resolution.benchmark import evaluate_extended, run_extended, synthetic_records
 from dfap.trinetra.resolution.blocking import generate_candidates
-from dfap.trinetra.resolution.core import build_units, name_similarity, resolve, score_pair, DEFAULT_PARAMETERS
+from dfap.trinetra.resolution.core import name_similarity, resolve, score_pair, DEFAULT_PARAMETERS
 from dfap.trinetra.resolution.identifiers import NormalizationRules, normalize_observation
 from dfap.trinetra.resolution.model import validate_output
 from dfap.trinetra.resolution.service import EntityResolutionService

@@ -40,7 +40,7 @@ from dfap.trinetra.evidence.schema import canonical_json, sha256_text
 from dfap.trinetra.log import get_logger, log_context
 from dfap.trinetra.orchestration.agent import CancelToken, ExecutionContext, TaskCancelled
 from dfap.trinetra.orchestration.contracts import (
-    SATISFIED, TERMINAL, AgentInput, AgentOutput, ApprovalKind, TaskState, WorkflowRequest,
+    SATISFIED, TERMINAL, AgentInput, ApprovalKind, TaskState, WorkflowRequest,
 )
 from dfap.trinetra.orchestration.context import merge_agent_output
 from dfap.trinetra.orchestration.events import COMPLETION_EVENTS, Event, EventType

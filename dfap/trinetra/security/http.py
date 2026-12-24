@@ -47,7 +47,25 @@ def is_https(request, trust_forwarded: bool) -> bool:
     return trust_forwarded and request.headers.get("x-forwarded-proto", "").lower() == "https"
 
 
+class SelectiveGZip:
+    """gzip for API responses of at least 1 KiB (M16: JSON payloads shrink roughly 5-10x), except sign-in routes -
+    whose responses mix a session token with reflected input (BREACH) - and server-sent event streams."""
+
+    NO_COMPRESS = ("/api/trinetra/v1/auth/",)
+
+    def __init__(self, app, minimum_size: int = 1024):
+        from starlette.middleware.gzip import GZipMiddleware
+        self.app, self.gzip = app, GZipMiddleware(app, minimum_size=minimum_size, compresslevel=5)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and not scope.get("path", "").startswith(self.NO_COMPRESS):
+            await self.gzip(scope, receive, send)
+        else:
+            await self.app(scope, receive, send)
+
+
 def install(app, settings=None, *, client_limiter=None):
+    app.add_middleware(SelectiveGZip)
     trust = bool(getattr(settings, "trust_forwarded_proto", False))
     require_https = bool(getattr(settings, "require_https", False))
 

@@ -44,6 +44,18 @@ PROTECTED_ATTRIBUTES = {"gender", "sex", "religion", "caste", "ethnicity", "race
 EVENT_CHUNK = 200
 
 
+SUMMARY_FIELDS = ("entity_id", "entity_type", "identifier_type", "canonical_name", "canonical_value", "name_variants",
+                  "resolution_status", "verification_status", "status", "evidence_ids", "first_seen", "last_seen",
+                  "entity_version", "domains", "shared", "case_id")
+
+
+def summarize_entity(e: dict) -> dict:
+    """List view of an entity profile (M16): identity, status and coverage, without per-mention references."""
+    out = {k: e[k] for k in SUMMARY_FIELDS if k in e}
+    out["source_ref_count"] = len(e.get("source_refs") or [])
+    return out
+
+
 @dataclass(frozen=True)
 class CrossCaseAuthorization:
     authorization_id: str
@@ -361,7 +373,12 @@ class EntityResolutionService:
 
     def list_entities(self, *, credential: str, case_id: str, entity_type: str | None = None,
                       status: str | None = None, verification: str | None = None, q: str | None = None,
-                      offset: int = 0, limit: int = 500, version: int | None = None, with_total: bool = False):
+                      offset: int = 0, limit: int = 500, version: int | None = None, with_total: bool = False,
+                      fields: str | None = None):
+        """``fields="summary"`` (M16) returns list fields only - no per-mention source references - which is what
+        list views need; the default returns full profiles as before."""
+        if fields not in (None, "", "full", "summary"):
+            raise ValidationFailed("fields must be full or summary")
         self.guard.require(credential, case_id, READ)
         _page(offset, limit)
         with self.repository.lock:
@@ -380,6 +397,8 @@ class EntityResolutionService:
             rows = self._db().execute(f"SELECT profile {query} ORDER BY entity_id LIMIT ? OFFSET ?",
                                       args + [limit, offset]).fetchall()
         items = [json.loads(r["profile"]) for r in rows]
+        if fields == "summary":
+            items = [summarize_entity(e) for e in items]
         return (items, total) if with_total else items
 
     def get_entity(self, *, credential: str, case_id: str, entity_id: str, version: int | None = None) -> dict:

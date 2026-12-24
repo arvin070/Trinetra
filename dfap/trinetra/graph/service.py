@@ -321,8 +321,11 @@ class GraphService:
         return {"from_version": a, "to_version": b, **out}
 
     def visualization(self, *, credential, case_id, node_id=None, depth=1, statuses=None, max_nodes=300,
-                      version=None):
-        """Cytoscape payload for the Module 13 command centre (reuses the WP4 deterministic serializer)."""
+                      version=None, include_record_ids=True):
+        """Cytoscape payload for the Module 13 command centre (reuses the WP4 deterministic serializer).
+
+        ``include_record_ids=False`` (M16) omits the per-edge record id lists (up to 50 per edge); the counts stay
+        in ``metadata.evidence_count`` and the records are read per edge from ``/graph/edges/{edge}``."""
         from dfap.wp4.network import NetworkService
 
         user, v, graph = self._authorized(credential, case_id, version)
@@ -348,7 +351,8 @@ class GraphService:
                                     "shared_identifier": n["shared_identifier"]}} for n in nodes],
             "edges": [{"id": e["edge_id"], "source": e["source"], "target": e["target"],
                        "relationship_type": e["edge_type"], "relationship_status": e["status"],
-                       "evidence_event_ids": [r["record_id"] for r in e["evidence_refs"][:50]],
+                       "evidence_event_ids": [r["record_id"] for r in e["evidence_refs"][:50]] if include_record_ids
+                       else [],
                        "timestamp": e["first_seen"],
                        "metadata": {"evidence_count": e["evidence_count"], "last_seen": e["last_seen"],
                                     "is_fact": e["status"] in A.FACT_STATUSES,

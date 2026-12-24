@@ -41,10 +41,17 @@ class JournalAuditAdapter(AuditAdapter):
     The host must deduplicate by metadata['ldrm_event_id']. Key custody and
     external retention/checkpoints remain the deployment's responsibility.
     """
+    # M16: appends verify incrementally from the last verified head (O(new rows)) instead of re-verifying the
+    # whole chain (O(journal)) each time; a full verification runs every FULL_VERIFY_EVERY appends and on every
+    # explicit verify_integrity() call. Rows are also protected by no-update/no-delete triggers.
+    FULL_VERIFY_EVERY = 1000
+
     def __init__(self, repository=None, key=None, host=None):
         self.repository = repository or SQLiteRepository()
         self.key = key or secrets.token_bytes(32)
         self.host = host
+        self._verified = None        # (sequence, hash) of the last verified head
+        self._since_full = 0
         if not self.verify_integrity():
             raise ValueError('Audit integrity failure or incorrect audit key')
 
@@ -53,7 +60,7 @@ class JournalAuditAdapter(AuditAdapter):
 
     def _append(self, event):
         with self.repository.transaction():
-            if not self.verify_integrity():
+            if not self._verify_for_append():
                 raise ValueError('Audit integrity failure')
             db = self.repository.connection
             last = db.execute('SELECT sequence,hash FROM audit ORDER BY sequence DESC LIMIT 1').fetchone()
@@ -63,7 +70,44 @@ class JournalAuditAdapter(AuditAdapter):
             db.execute('INSERT INTO audit VALUES(?,?,?,?,?,?)',
                        (sequence, event.event_id, event.entity_id, payload, previous, digest))
             db.execute("INSERT INTO metadata VALUES('audit_head',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (f'{sequence}:{digest}',))
+            self._verified = (sequence, digest)
+            self._since_full += 1
         return hydrate(AuditEvent, json.loads(payload))
+
+    def _check_row(self, row, sequence, previous):
+        try:
+            data = json.loads(row['payload'])
+            if data['event_id'] != row['event_id'] or data['entity_id'] != row['entity_id']:
+                return False
+        except (ValueError, KeyError, TypeError):
+            return False
+        return (row['sequence'] == sequence and row['previous_hash'] == previous
+                and hmac.compare_digest(row['hash'], self._digest(sequence, previous, row['payload'])))
+
+    def _verify_for_append(self):
+        """Verify the rows added since the last verified head (and that head itself); full chain periodically."""
+        if self._verified is None or self._since_full >= self.FULL_VERIFY_EVERY:
+            return self.verify_integrity()
+        db = self.repository.connection
+        sequence, previous = self._verified
+        if sequence:
+            row = db.execute('SELECT * FROM audit WHERE sequence=?', (sequence,)).fetchone()
+            if row is None or not hmac.compare_digest(row['hash'], previous) or \
+                    not self._check_row(row, sequence, row['previous_hash']):
+                # the cached head no longer matches: an enclosing transaction rolled back, another writer
+                # changed the journal, or it was tampered with - a full verification decides
+                return self.verify_integrity()
+        for row in db.execute('SELECT * FROM audit WHERE sequence>? ORDER BY sequence', (sequence,)):
+            sequence += 1
+            if not self._check_row(row, sequence, previous):
+                return False
+            previous = row['hash']
+        head = db.execute("SELECT value FROM metadata WHERE key='audit_head'").fetchone()
+        ok = (head is None and sequence == 0) or (head is not None and head[0] == f'{sequence}:{previous}')
+        if ok:
+            self._verified = (sequence, previous)
+            return True
+        return self.verify_integrity()
 
     def log_event(self, action, entity_type, entity_id, actor_id, metadata=None):
         return self._append(AuditEvent(action=action, entity_type=entity_type, entity_id=entity_id,
@@ -91,7 +135,10 @@ class JournalAuditAdapter(AuditAdapter):
                     return False
                 previous = row['hash']
             head = self.repository.connection.execute("SELECT value FROM metadata WHERE key='audit_head'").fetchone()
-            return (head is None and sequence == 0) or (head is not None and head[0] == f'{sequence}:{previous}')
+            ok = (head is None and sequence == 0) or (head is not None and head[0] == f'{sequence}:{previous}')
+            if ok:
+                self._verified, self._since_full = (sequence, previous), 0
+            return ok
 
     @property
     def all_events(self):

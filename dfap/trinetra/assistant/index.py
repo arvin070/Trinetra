@@ -214,6 +214,11 @@ class CaseIndex:
                 "chunks": row["chunks"], "fresh": fresh, "embedding_model": row["embedding_model"],
                 "index_version": INDEX_VERSION}
 
+    def current_version(self, case_id: str):
+        with self.repository.lock:
+            row = self._db().execute("SELECT version FROM trinetra_assistant_index WHERE case_id=?", (case_id,)).fetchone()
+        return row[0] if row else None
+
     def ensure(self, case_id: str) -> dict:
         """Rebuild when the case stores changed since the last build; returns the index status."""
         with self._lock:
@@ -401,7 +406,7 @@ class CaseIndex:
             meta = self._db().execute("SELECT version FROM trinetra_assistant_index WHERE case_id=?",
                                       (case_id,)).fetchone()
         if meta is None:
-            return {"version": None, "docs": [], "df": Counter(), "avgdl": 1.0}
+            return {"version": None, "docs": [], "df": Counter(), "avgdl": 1.0, "dropped": []}
         key = (case_id, meta["version"])
         with self._lock:
             if key in self._cache:
@@ -411,14 +416,23 @@ class CaseIndex:
             rows = [dict(r) for r in self._db().execute(
                 "SELECT * FROM trinetra_assistant_chunks WHERE case_id=? AND index_version=? ORDER BY chunk_id",
                 (case_id, meta["version"]))]
-        docs, df = [], Counter()
+        # M16: each chunk is decoded and isolation-checked once per index version (case id, text digest, every
+        # reference's case and evidence), instead of on every search/listing; failing chunks never enter the corpus.
+        allowed = self._case_evidence(case_id)
+        docs, df, dropped = [], Counter(), []
         for r in rows:
+            problem = self._isolation_problem(case_id, r, allowed)
+            if problem:
+                dropped.append({"chunk_id": r["chunk_id"], "problem": problem})
+                continue
             toks = json.loads(r["tokens"])
             tf = Counter(toks)
             df.update(tf.keys())
-            docs.append({"row": r, "tf": tf, "len": len(toks) or 1,
+            hit = self.hit(r)
+            docs.append({"row": r, "hit": hit, "tf": tf, "len": len(toks) or 1, "low": r["text"].lower(),
+                         "permission": hit["meta"].get("permission") or "VERIFY_EVIDENCE",
                          "embedding": json.loads(r["embedding"]) if r.get("embedding") else None})
-        corpus = {"version": meta["version"], "docs": docs, "df": df,
+        corpus = {"version": meta["version"], "docs": docs, "df": df, "dropped": dropped,
                   "avgdl": (sum(d["len"] for d in docs) / len(docs)) if docs else 1.0}
         with self._lock:
             self._cache[key] = corpus
@@ -447,6 +461,7 @@ class CaseIndex:
             except Exception:   # noqa: BLE001 - fall back to lexical scoring
                 q_vec = None
         scored = []
+        lowered_names = [nm.lower() for nm in names]
         for d in corpus["docs"]:
             r = d["row"]
             if kinds and r["kind"] not in kinds:
@@ -455,8 +470,7 @@ class CaseIndex:
                 continue
             if capabilities and r["capability"] not in capabilities:
                 continue
-            need = json.loads(r["meta"]).get("permission") or "VERIFY_EVIDENCE"
-            if need not in permissions:
+            if d["permission"] not in permissions:
                 continue
             s, matched = 0.0, []
             for term, weight in [(w, 1.0) for w in q_words] + list(expanded.items()):
@@ -470,25 +484,15 @@ class CaseIndex:
             s += 6.0 * len(id_hits)
             if q_ids and not id_hits and identifiers:
                 continue   # structured identifier filter
-            if names:
-                low = r["text"].lower()
-                fuzzy = [nm for nm in names if nm.lower() in low]
-                s += 3.0 * len(fuzzy)
+            if lowered_names:
+                s += 3.0 * sum(1 for nm in lowered_names if nm in d["low"])
             if q_vec is not None and d["embedding"]:
                 s += 4.0 * max(0.0, _cosine(q_vec, d["embedding"]))
             if s >= min_score:
-                scored.append((s, r, matched + id_hits))
-        scored.sort(key=lambda x: (-x[0], x[1]["classification"] != "FACT", x[1]["chunk_id"]))
-        hits, dropped = [], []
-        allowed_evidence = self._case_evidence(case_id)
-        for s, r, matched in scored:
-            problem = self._isolation_problem(case_id, r, allowed_evidence)
-            if problem:
-                dropped.append({"chunk_id": r["chunk_id"], "problem": problem})
-                continue
-            hits.append(self.hit(r, score=round(s, 4), matched=matched))
-            if len(hits) >= limit:
-                break
+                scored.append((s, d, matched + id_hits))
+        scored.sort(key=lambda x: (-x[0], x[1]["row"]["classification"] != "FACT", x[1]["row"]["chunk_id"]))
+        hits = [{**d["hit"], "score": round(s, 4), "matched": list(matched)[:12]} for s, d, matched in scored[:limit]]
+        dropped = corpus["dropped"]
         if dropped and self.audit is not None:
             self.audit.log_security_violation("ASSISTANT_RETRIEVAL_ISOLATION", "assistant",
                                               {"case_id": case_id, "target_id": case_id, "dropped": len(dropped),
@@ -537,17 +541,13 @@ class CaseIndex:
     def chunks(self, case_id: str, *, kinds=None, permissions=frozenset(), limit: int = 5000) -> list[dict]:
         """Structured listing (no scoring) of the case's chunks of the given kinds."""
         corpus = self._corpus(case_id)
-        allowed_evidence = self._case_evidence(case_id)
         out = []
         for d in corpus["docs"]:
-            r = d["row"]
-            if kinds and r["kind"] not in kinds:
+            if kinds and d["row"]["kind"] not in kinds:
                 continue
-            if (json.loads(r["meta"]).get("permission") or "VERIFY_EVIDENCE") not in permissions:
+            if d["permission"] not in permissions:
                 continue
-            if self._isolation_problem(case_id, r, allowed_evidence):
-                continue
-            out.append(self.hit(r))
+            out.append(dict(d["hit"]))
             if len(out) >= limit:
                 break
         return out

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import hashlib
 
-from fastapi import Header, Query, Request
+from fastapi import Header, Query
 from starlette.concurrency import run_in_threadpool
 
 API = "/api/trinetra/v1"
@@ -106,11 +106,11 @@ def mount_graph(app, graph, *, token, json_body, limiter):
 
     @app.get(f"{base}/visualization", tags=["knowledge-graph"])
     async def visualization(case_id: str, node_id: str | None = None, depth: int = 1, statuses: str | None = None,
-                            max_nodes: int = 300, version: int | None = None,
+                            max_nodes: int = 300, version: int | None = None, include_record_ids: bool = True,
                             authorization: str | None = Header(default=None)):
         return await run_in_threadpool(graph.visualization, credential=cred(authorization), case_id=case_id,
                                        node_id=node_id, depth=depth, statuses=_statuses(statuses),
-                                       max_nodes=max_nodes, version=version)
+                                       max_nodes=max_nodes, version=version, include_record_ids=include_record_ids)
 
     @app.get(f"{base}/query-audit", tags=["knowledge-graph"])
     async def query_audit(case_id: str, limit: int = 100, authorization: str | None = Header(default=None)):

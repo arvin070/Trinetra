@@ -453,6 +453,14 @@ class SQLiteRepository(IntegrationRepositoryMixin):
         self.lock = threading.RLock()
         self.depth = 0
         self.connection.execute('PRAGMA foreign_keys = ON')
+        if path != ':memory:':
+            # M16: write-ahead logging lets readers (backups, admin tools) work while the API writes and needs
+            # fewer fsyncs per commit; synchronous=FULL keeps every committed transaction durable.
+            try:
+                self.connection.execute('PRAGMA journal_mode = WAL')
+                self.connection.execute('PRAGMA synchronous = FULL')
+            except sqlite3.OperationalError:
+                pass   # filesystems without shared-memory support keep the rollback journal
         version = self.connection.execute('PRAGMA user_version').fetchone()[0]
         if version not in (0, 1, 2, 3, 4, 5, 6):
             raise RuntimeError('Unsupported LDRM database schema version')

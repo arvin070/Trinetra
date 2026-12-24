@@ -9,7 +9,7 @@ import asyncio
 import json
 
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import Response
 from starlette.concurrency import run_in_threadpool
 
 from dfap.trinetra import PRODUCT_NAME, __version__
@@ -319,12 +319,13 @@ def _mount_resolution(app, resolution):
     @app.get(f"{API}/cases/{{case_id}}/entities", tags=["entity-resolution"])
     async def entities(case_id: str, response: Response, entity_type: str | None = None, status: str | None = None,
                        verification: str | None = None, q: str | None = None, offset: int = 0, limit: int = 500,
-                       version: int | None = None, authorization: str | None = Header(default=None)):
+                       version: int | None = None, fields: str | None = None,
+                       authorization: str | None = Header(default=None)):
         # Backward compatible: the body stays a list; the total is in X-Total-Count.
         items, total = await run_in_threadpool(resolution.list_entities, credential=_cred(authorization),
                                                case_id=case_id, entity_type=entity_type, status=status,
                                                verification=verification, q=q, offset=offset, limit=limit,
-                                               version=version, with_total=True)
+                                               version=version, with_total=True, fields=fields)
         response.headers["X-Total-Count"] = str(total)
         return items
 

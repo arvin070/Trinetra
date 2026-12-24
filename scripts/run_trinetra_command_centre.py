@@ -49,6 +49,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--demo", action="store_true", help="synthetic demonstration mode (mock identities)")
     ap.add_argument("--seed-synthetic", action="store_true", help="create a labelled synthetic case and stage files")
+    ap.add_argument("--seed-size", choices=["small", "medium", "large"], default="small",
+                    help="synthetic dataset size (small: 289 records, medium: 1,031, large: 4,133)")
+    ap.add_argument("--seed-complete", action="store_true",
+                    help="also admit, ingest, run the standard workflow and the gap analysis (automated demo seeding)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8100)
     ap.add_argument("--local-identity", action="store_true", help="TRINETRA accounts, sessions and MFA (Module 15)")
@@ -89,7 +93,7 @@ def main(argv=None):
                                   grant_lookup=lambda g: None, settings=settings, command_centre=True)
         note = f"mock identities. Tokens written to {token_file}"
     if args.seed_synthetic:
-        seed(services, tokens, ids)
+        seed(services, tokens, ids, size=args.seed_size, complete=args.seed_complete)
     if args.local_identity:   # the internal seeding sessions end as soon as seeding is done
         for sid in seeding_sessions:
             services.security.identity.revoke(sid, "demo-launcher", "SEEDING_COMPLETE")
@@ -144,7 +148,10 @@ def _local_identity(settings, data_dir):
     return services, tokens, ids, sessions
 
 
-def seed(services, tokens, ids=None):
+SEED_SIZES = {"small": dict(people=6, days=21), "medium": dict(people=12, days=42), "large": dict(people=24, days=84)}
+
+
+def seed(services, tokens, ids=None, size="small", complete=False):
     from dfap.trinetra.timeline.synthetic import generate
     ids = ids or {u: u for u in DEMO_USERS}
     by_user = {u: t for t, u in tokens.items()}
@@ -163,7 +170,7 @@ def seed(services, tokens, ids=None):
             if user in ids:
                 reg.assign(sup, case_id, user_id=ids[user], case_role=role)
     staged = {r["source_name"] for r in services.command.admission.list(credential=by_user["inv-001"], case_id=case_id)}
-    files, _ = generate()
+    files, _ = generate(**SEED_SIZES[size])
     for name, (raw, opts) in files.items():
         if name in staged:
             continue
@@ -172,6 +179,33 @@ def seed(services, tokens, ids=None):
                                            evidence_basis="SYNTHETIC", authority_reference="SYNTHETIC-DEMO-DATASET",
                                            declared_domain=opts.pop("declared_domain", None), options=opts)
     print(f"[TRINETRA] Synthetic case {case_id} ready; {len(files)} files staged for admission.")
+    if complete:
+        _complete(services, by_user, case_id)
+
+
+def _complete(services, by_user, case_id):
+    """Automated demo seeding: the decisions below are labelled as such in their notes and in the audit trail."""
+    import time
+    adm, eng = services.command.admission, services.engine
+    jobs = []
+    for r in adm.list(credential=by_user["inv-001"], case_id=case_id):
+        if r["status"] == "PENDING":
+            adm.decide(credential=by_user["legal-001"], case_id=case_id, request_id=r["request_id"], decision="APPROVE",
+                       note="SYNTHETIC DEMO SEEDING - automated by the demo launcher, not a human legal review.")
+        if r["status"] in {"PENDING", "APPROVED"}:
+            jobs.append(adm.ingest(credential=by_user["inv-001"], case_id=case_id, request_id=r["request_id"])["job"]["job_id"])
+    while jobs and any(eng.get_job(credential=by_user["inv-001"], case_id=case_id, job_id=j)["status"] in
+                       {"QUEUED", "RUNNING"} for j in jobs):
+        time.sleep(0.2)
+    orc = services.orchestration
+    wf = orc.engine.create_workflow(credential=by_user["inv-001"], request={
+        "case_id": case_id, "workflow": "STANDARD_INVESTIGATION", "objective": "Synthetic demo seeding"})
+    while orc.engine.get_workflow(credential=by_user["inv-001"], workflow_id=wf["workflow_id"])["status"] not in \
+            {"COMPLETED", "FAILED", "BLOCKED", "CANCELLED", "WAITING_FOR_APPROVAL"}:
+        time.sleep(0.2)
+    orc.ldra.analyse(credential=by_user["inv-001"], case_id=case_id)
+    print(f"[TRINETRA] Synthetic case {case_id}: {len(jobs)} files ingested, workflow {wf['workflow_id']} run, "
+          "gap analysis created.")
 
 
 if __name__ == "__main__":

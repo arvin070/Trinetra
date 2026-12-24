@@ -8,6 +8,7 @@ fabricated names).
 from __future__ import annotations
 
 import json
+import sqlite3
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -442,10 +443,10 @@ def test_conversations_are_case_and_owner_scoped_with_follow_ups(world):
         svc.get_conversation(credential=SECOND, case_id=CASE, conversation_id=cid)
     with pytest.raises(NotFound):   # the conversation addressed under another case the caller may access
         svc.ask(credential=SECOND, case_id=OTHER_CASE, conversation_id=cid, question="Summarize the case")
-    with pytest.raises(Exception):   # messages are append-only
+    with pytest.raises(sqlite3.DatabaseError):   # messages are append-only
         with h.repo.transaction():
             h.repo.connection.execute("UPDATE trinetra_assistant_messages SET content='{}' WHERE conversation_id=?", (cid,))
-    with pytest.raises(Exception):
+    with pytest.raises(sqlite3.DatabaseError):
         with h.repo.transaction():
             h.repo.connection.execute("DELETE FROM trinetra_assistant_messages WHERE conversation_id=?", (cid,))
 

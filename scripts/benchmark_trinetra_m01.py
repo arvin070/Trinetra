@@ -37,7 +37,7 @@ def main():
                     auth=MockAuthAdapter(tokens={"benchmark-only": "inv-001"}),
                     cases=MockCaseAdapter(), repository=repo,
                     audit=JournalAuditAdapter(repo, key=b"synthetic-benchmark-key-only"),
-                    grant_lookup=lambda key: admission if key == admission.grant_id else None,
+                    grant_lookup=lambda key, admission=admission: admission if key == admission.grant_id else None,
                     scratch_dir=path / "stage")
                 start = time.perf_counter()
                 result = service.ingest(credential="benchmark-only", case_id=admission.case_id,

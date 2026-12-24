@@ -209,10 +209,16 @@ class AssistantService:
         return result
 
     def query_names(self, case_id) -> list[str]:
+        version = self.index.current_version(case_id)   # M16: computed once per index version
+        cached = getattr(self, "_names_cache", {}).get(case_id)
+        if cached and cached[0] == version:
+            return cached[1]
         names = set()
         for h in self.index.chunks(case_id, kinds={"RECORD"}, permissions=frozenset({READ}), limit=50_000):
             names.update(n for n in h["meta"].get("names", []) if isinstance(n, str) and len(n) >= 4)
-        return sorted(names, key=lambda s: (-len(s), s))
+        out = sorted(names, key=lambda s: (-len(s), s))
+        self._names_cache = {**getattr(self, "_names_cache", {}), case_id: (version, out)}
+        return out
 
     def stream(self, *, credential, case_id, question, conversation_id=None, mode="auto", provider=None):
         """Generator of (event, payload) tuples: progress events, then the answer."""

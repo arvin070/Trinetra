@@ -27,7 +27,7 @@ from dfap.trinetra.orchestration import build_orchestration
 from dfap.trinetra.orchestration.adapters import PENDING_AGENTS
 from dfap.trinetra.orchestration.agent import ExecutionContext, InvestigationAgent, validate_agent_output
 from dfap.trinetra.orchestration.contracts import (
-    AgentSpec, ApprovalKind, ApprovalRequestSpec, Availability, EvidenceRefModel, Finding, FindingStatus,
+    AgentSpec, Availability, EvidenceRefModel, Finding, FindingStatus,
     ResourceRequirements, StepDefinition, WorkflowDefinition,
 )
 from dfap.trinetra.orchestration.events import Event, EventType

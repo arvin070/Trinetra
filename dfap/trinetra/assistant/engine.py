@@ -112,8 +112,23 @@ MODEL_INSTRUCTIONS = (
 
 
 class QueryEngine:
+    INTEGRITY_REUSE_SECONDS = 30.0   # M16: integrity verdicts reused across answers for at most this long
+
     def __init__(self, tools, index, verification, models=None, *, audit=None):
         self.tools, self.index, self.verification, self.models, self.audit = tools, index, verification, models, audit
+        self._integrity: dict[str, tuple[float, dict]] = {}
+
+    def integrity_cache(self, case_id: str) -> dict:
+        """Per-case integrity verdicts (evidence id -> result), refreshed after INTEGRITY_REUSE_SECONDS. Only
+        VERIFIED verdicts are reused; any other result is recomputed for every answer."""
+        now = time.monotonic()
+        at, cache = self._integrity.get(case_id, (0.0, {}))
+        if now - at > self.INTEGRITY_REUSE_SECONDS:
+            at, cache = now, {}
+        else:
+            cache = {k: v for k, v in cache.items() if v == "VERIFIED"}
+        self._integrity[case_id] = (at, cache)
+        return cache
 
     # ------------------------------------------------------------------ main entry
     def answer(self, ctx: ToolContext, question: str, *, focus: dict | None = None, mode: str = "auto",
@@ -248,7 +263,8 @@ class QueryEngine:
 
     # ------------------------------------------------------------------ grounding
     def _ground(self, ctx, claims):
-        engine = CitationEngine(self.verification, ctx.case_id)
+        engine = CitationEngine(self.verification, ctx.case_id, known_names=ctx.names or None,
+                                integrity_cache=self.integrity_cache(ctx.case_id))
         seen, grounded, excluded = set(), [], []
         claims = sorted(claims, key=lambda c: (CLASS_ORDER.get(c["classification"], 9)))
         for c in claims:

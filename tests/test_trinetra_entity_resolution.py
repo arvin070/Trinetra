@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from dfap.trinetra.api import create_app
-from dfap.trinetra.errors import AuthorizationDenied, NotFound, ValidationFailed
+from dfap.trinetra.errors import AuthorizationDenied, ValidationFailed
 from dfap.trinetra.resolution.core import name_similarity, resolve
 from dfap.trinetra.resolution.evaluation import evaluate, generate, run_synthetic_evaluation
 from dfap.trinetra.resolution.service import CrossCaseAuthorization, EntityResolutionService

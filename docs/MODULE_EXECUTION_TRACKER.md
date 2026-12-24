@@ -28,7 +28,7 @@ Last updated: 2026-12-24.
 | 13 | Investigation Command Centre | COMPLETED | 2026-12-24 |
 | 14 | AI Investigation Assistant | COMPLETED | 2026-12-24 |
 | 15 | Security and Privacy Architecture | COMPLETED | 2026-12-24 |
-| 16 | *(title not yet provided)* | PENDING | — |
+| 16 | Performance Optimization and Testing | COMPLETED | 2026-12-24 |
 | 17 | *(title not yet provided)* | PENDING | — |
 | 18 | *(title not yet provided)* | PENDING | — |
 
@@ -539,6 +539,45 @@ Last updated: 2026-12-24.
   * the sandbox is rlimit-based only;
   * no independent penetration test.
 
-## 16–18 — PENDING
+## 16 — Performance Optimization and Testing — COMPLETED
 
-Not started. Per instruction, Module 16 waits for an explicit go-ahead.
+* **Baseline:** 1,264 passed, 0 failed; coverage 80.8 % (`dfap`) and 93.3 % (`dfap/trinetra`). The DFAP baseline was
+  888 tests.
+* **Bottlenecks fixed** (measured before and after; large synthetic case, 4,133 records):
+  * audit append: O(journal) → O(1); p50 20.5 ms at 5k rows → 0.07 ms;
+  * assistant query: 193 → 16 ms;
+  * entities list for the GUI: 4.9 MB / 138 ms → 38.7 KB / 22.5 ms;
+  * graph payload: compact, 49 KB on the wire;
+  * gzip compression: timeline page 5.1 MB → 580 KB transferred;
+  * 6 indexes (migration 017) removing scans and temporary sorts;
+  * SQLite WAL.
+* **Resilience:** database errors return 503 with `Retry-After`.
+* **Unchanged by measurement:** ingestion (about 2,100 records/s) and agent latencies (workflow 3.5 s at 4,133
+  records), which are linear.
+* **Quality gates:** `scripts/quality_gate.sh` (ruff hard errors repo-wide plus TRINETRA lint, secrets, key material,
+  frontend checks, full tests with coverage thresholds of 90 % TRINETRA and 78 % repository, and pip-audit in CI);
+  `.github/workflows/ci.yml`; `ruff.toml`; `.coveragerc`; `requirements-dev.txt`.
+* **Defects found:**
+  * a missing `import re` in `temporal_sequence.py` (NameError);
+  * loop-variable closures;
+  * unused code;
+  * a regression introduced by the audit optimization (rolled-back appends), caught by the gate and fixed.
+* **AI/ML evaluation:**
+  * entity resolution precision 1.00, false merges 0, automatic recall 0.41–0.48 (0.95–0.97 including the review queue);
+  * anomaly detection: rule detectors F1 1.0, RARE_HOUR precision 0.02 (stays disabled);
+  * assistant: citations 100 %, recall@5 1.0.
+* **Tests:** 12 new (end-to-end lifecycle, performance guards, resilience). Full gate: **1,276 passed, 0 failed**;
+  coverage 80.9 % / 93.4 %; Node 17/17.
+* **Reports:** `docs/testing/M16_TEST_REPORT.md`, `PERFORMANCE_BENCHMARKS.md`, `AI_MODEL_EVALUATION.md`,
+  `REGRESSION_REPORT.md`, `benchmarks/*.json`.
+* **Remaining scalability limits:**
+  * single SQLite writer;
+  * cases are analyzed in memory;
+  * the timeline GUI downloads every event;
+  * context snapshots store full copies;
+  * isolated parsing adds about 0.1 s per file;
+  * the CI workflow has not yet run on hosted runners.
+
+## 17–18 — PENDING
+
+Not started at the time of the M16 commit.

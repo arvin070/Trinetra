@@ -111,7 +111,7 @@ def _rows(rng, persons):
     cdr, bank, social, mail = [], [], [], []
     for p in persons:
         offset = timedelta(days=45) if p.get("late") else timedelta()
-        name = lambda: _variant_ext(rng, p["first"], p["last"])  # noqa: E731
+        name = lambda p=p: _variant_ext(rng, p["first"], p["last"])  # noqa: E731
         for _ in range(rng.choice([2, 3])):
             when = base + offset + timedelta(hours=rng.randrange(0, 600))
             caller = "" if rng.random() < 0.05 else name()  # missing evidence

@@ -24,10 +24,10 @@ const MIME = {
     '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
 // Request headers forwarded upstream; cookies and hop-by-hop headers are never forwarded.
-const FORWARD = ['authorization', 'content-type', 'content-length', 'accept', 'x-request-id'];
+const FORWARD = ['authorization', 'content-type', 'content-length', 'accept', 'accept-encoding', 'x-request-id'];
 // Response headers passed back to the browser.
 const PASS_BACK = ['content-type', 'content-length', 'content-disposition', 'cache-control', 'www-authenticate',
-    'retry-after', 'x-trinetra-product', 'x-trinetra-report-state', 'x-trinetra-redaction',
+    'retry-after', 'content-encoding', 'vary', 'x-trinetra-product', 'x-trinetra-report-state', 'x-trinetra-redaction',
     'x-trinetra-document-sha256', 'x-trinetra-file-sha256', 'x-content-type-options'];
 const STREAM = /^\/api\/trinetra\/v1\/cases\/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\/stream$/;
 

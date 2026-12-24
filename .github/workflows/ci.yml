@@ -1,0 +1,26 @@
+# TRINETRA continuous integration (program Module 16, M16.13). Runs the same gate as scripts/quality_gate.sh.
+# Synthetic data only; no secrets are required by the test suite.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: astral-sh/setup-uv@v5
+      - name: Python environment (pinned)
+        run: |
+          uv python install 3.13
+          uv venv venv --python 3.13
+          uv pip install --python venv/bin/python -r requirements-lock.txt -r requirements-dev.txt
+      - name: Quality gate (lint, secrets, frontend, tests with coverage, dependency audit)
+        run: AUDIT=1 scripts/quality_gate.sh
