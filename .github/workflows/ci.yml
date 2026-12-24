@@ -29,9 +29,11 @@ jobs:
     needs: quality-gate
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare secrets and .env for this runner
+        # setup.sh writes .env with the runner's UID/GID, so the api can read the owner-only secret files
+        run: deploy/setup.sh
       - name: Compose files are valid
         run: |
-          cp .env.example .env
           docker compose -f docker-compose.yml config --quiet
           docker compose -f docker-compose.demo.yml config --quiet
       - name: Build images

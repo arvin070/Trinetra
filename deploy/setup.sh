@@ -22,5 +22,9 @@ if [[ ! -f .env ]]; then
   sed -e "s/^TRINETRA_UID=.*/TRINETRA_UID=$(id -u)/" -e "s/^TRINETRA_GID=.*/TRINETRA_GID=$(id -g)/" .env.example > .env
   chmod 600 .env
   echo "created .env from .env.example (review it)"
+elif ! grep -qx "TRINETRA_UID=$(id -u)" .env || ! grep -qx "TRINETRA_GID=$(id -g)" .env; then
+  # the api runs as this user so it can read the owner-only secret files; any other UID/GID cannot start
+  sed -i -e "s/^TRINETRA_UID=.*/TRINETRA_UID=$(id -u)/" -e "s/^TRINETRA_GID=.*/TRINETRA_GID=$(id -g)/" .env
+  echo "updated TRINETRA_UID/GID in .env to $(id -u):$(id -g) (the owner of deploy/secrets)"
 fi
 echo "ready: docker compose up -d --build"

@@ -22,7 +22,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           export TRINETRA_VERSION="$VERSION"
-          cp .env.example .env
+          cp .env.example .env   # build only; the UID/GID values do not matter here
           docker compose build
           mkdir -p dist
           git archive --format=tar.gz --prefix="trinetra-$VERSION/" -o "dist/trinetra-$VERSION-source.tar.gz" HEAD

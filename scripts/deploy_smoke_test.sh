@@ -6,13 +6,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 deploy/setup.sh > /dev/null
 PORT=$(grep -E '^TRINETRA_HTTP_PORT=' .env | cut -d= -f2); PORT=${PORT:-8080}
-docker compose up -d
+docker compose up -d || { echo "stack failed to start; api logs:"; docker compose logs --tail 80 api; docker compose ps -a; exit 1; }
 echo "waiting for health..."
 for i in $(seq 1 90); do
   state=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q api)" 2>/dev/null || echo starting)
   [[ "$state" == healthy ]] && break; sleep 2
 done
 [[ "$state" == healthy ]] || { docker compose logs --tail 50 api; exit 1; }
+for i in $(seq 1 30); do   # the gateway starts after the api is healthy
+  gstate=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q gateway)" 2>/dev/null || echo starting)
+  [[ "$gstate" == healthy ]] && break; sleep 2
+done
+[[ "$gstate" == healthy ]] || { docker compose logs --tail 50 gateway; exit 1; }
 curl -fsS "http://127.0.0.1:$PORT/" -o /dev/null && echo "gateway: serves the Command Centre"
 code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/api/trinetra/v1/me")
 [[ "$code" == 401 ]] && echo "gateway -> api: connected (401 without credentials)"
