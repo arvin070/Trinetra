@@ -49,6 +49,15 @@ def _counts(conn) -> dict:
     return out
 
 
+def _rows(conn, sql, scalar=False):
+    """Rows of ``sql``, or [] when the table does not exist yet (a fresh database before its first migration)."""
+    try:
+        rows = conn.execute(sql).fetchall()
+    except sqlite3.OperationalError:
+        return []
+    return [r[0] for r in rows] if scalar else [dict(r) for r in rows]
+
+
 def create_backup(repository, out_path, cipher: Cipher, *, actor: str = "system", audit=None) -> dict:
     if cipher is None:
         raise ConfigurationError("A backup keyring (TRINETRA_BACKUP_KEYS or _KEY_FILE) is required")
@@ -62,17 +71,16 @@ def create_backup(repository, out_path, cipher: Cipher, *, actor: str = "system"
             repository.connection.backup(dst)
         dst.row_factory = sqlite3.Row
         counts = _counts(dst)
-        migrations = [r[0] for r in dst.execute("SELECT version FROM trinetra_schema_migrations ORDER BY version")]
-        head = dst.execute("SELECT value FROM metadata WHERE key='audit_head'").fetchone()
-        evidence = [dict(r) for r in dst.execute("SELECT evidence_id, case_id, source_sha256 FROM trinetra_evidence "
-                                                 "ORDER BY evidence_id")]
+        migrations = _rows(dst, "SELECT version FROM trinetra_schema_migrations ORDER BY version", scalar=True)
+        head = (_rows(dst, "SELECT value FROM metadata WHERE key='audit_head'", scalar=True) or [None])[0]
+        evidence = _rows(dst, "SELECT evidence_id, case_id, source_sha256 FROM trinetra_evidence ORDER BY evidence_id")
         dst.close()
         data = snap.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     backup_id = f"BAK-{_now().strftime('%Y%m%dT%H%M%SZ')}-{digest[:8].upper()}"
     manifest = {"format": FORMAT, "backup_id": backup_id, "created_at": _now().isoformat(), "created_by": actor,
                 "database_sha256": digest, "database_bytes": len(data), "migrations": migrations,
-                "counts": counts, "audit_head": head[0] if head else None, "evidence": evidence,
+                "counts": counts, "audit_head": head, "evidence": evidence,
                 "key_id": cipher.primary}
     mbytes = json.dumps(manifest, sort_keys=True, indent=1).encode()
     sealed = cipher.seal(data, f"backup|{backup_id}|{digest}")
@@ -117,7 +125,7 @@ def _check_database(path: Path, manifest: dict, *, audit_key: bytes | None, evid
         if counts != manifest["counts"]:
             raise EvidenceIntegrityError("Restored row counts differ from the manifest")
         bad = []
-        for r in conn.execute("SELECT evidence_id, case_id, source_sha256, size_bytes, raw FROM trinetra_evidence"):
+        for r in _rows(conn, "SELECT evidence_id, case_id, source_sha256, size_bytes, raw FROM trinetra_evidence"):
             try:
                 raw = open_blob(evidence_cipher, r["raw"], evidence_aad(r["case_id"], r["evidence_id"],
                                                                         r["source_sha256"]))
@@ -127,7 +135,8 @@ def _check_database(path: Path, manifest: dict, *, audit_key: bytes | None, evid
             if hashlib.sha256(raw).hexdigest() != r["source_sha256"] or len(raw) != r["size_bytes"]:
                 bad.append(r["evidence_id"])
         expected = {(e["evidence_id"], e["source_sha256"]) for e in manifest["evidence"]}
-        actual = {(r[0], r[1]) for r in conn.execute("SELECT evidence_id, source_sha256 FROM trinetra_evidence")}
+        actual = {(r["evidence_id"], r["source_sha256"]) for r in _rows(
+            conn, "SELECT evidence_id, source_sha256 FROM trinetra_evidence")}
         if expected != actual:
             raise EvidenceIntegrityError("Restored evidence list differs from the manifest")
     finally:
@@ -173,9 +182,14 @@ def restore_backup(path, cipher: Cipher, target, *, audit_key: bytes | None, evi
         os.chmod(tmp, 0o600)
         checks = _check_database(tmp, manifest, audit_key=audit_key, evidence_cipher=evidence_cipher)
         kept = None
+        stamp = _now().strftime('%Y%m%dT%H%M%SZ')
         if target.exists():
-            kept = target.with_name(f"{target.name}.pre-restore-{_now().strftime('%Y%m%dT%H%M%SZ')}")
+            kept = target.with_name(f"{target.name}.pre-restore-{stamp}")
             os.replace(target, kept)
+        for suffix in ("-wal", "-shm", "-journal"):   # a leftover WAL would be replayed into the restored file
+            side = target.with_name(target.name + suffix)
+            if side.exists():
+                os.replace(side, target.with_name(f"{target.name}.pre-restore-{stamp}{suffix}"))
         os.replace(tmp, target)
     finally:
         if tmp.exists():

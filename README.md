@@ -97,6 +97,7 @@ Inputs must be authorised or synthetic; all tests use synthetic data only.
 - [Investigation Command Centre](docs/frontend/COMMAND_CENTRE.md), [design system](docs/frontend/DESIGN_SYSTEM.md), [user guide](docs/frontend/USER_GUIDE.md), [M13 test report](docs/testing/M13_TEST_REPORT.md)
 - [AI Investigation Assistant](docs/architecture/AI_INVESTIGATION_ASSISTANT.md), [RAG pipeline](docs/architecture/RAG_PIPELINE.md), [assistant security](docs/security/AI_ASSISTANT_SECURITY.md), [M14 evaluation report](docs/testing/M14_EVALUATION_REPORT.md)
 - [Threat model](docs/security/THREAT_MODEL.md), [security architecture](docs/security/SECURITY_ARCHITECTURE.md), [access control](docs/security/ACCESS_CONTROL.md), [privacy architecture](docs/security/PRIVACY_ARCHITECTURE.md), [M15 security assessment](docs/security/M15_SECURITY_ASSESSMENT.md)
+- [Installation](docs/deployment/INSTALLATION_GUIDE.md), [Docker deployment](docs/deployment/DOCKER_DEPLOYMENT.md), [configuration](docs/deployment/CONFIGURATION_GUIDE.md), [administration](docs/deployment/ADMINISTRATOR_GUIDE.md), [disaster recovery](docs/deployment/DISASTER_RECOVERY.md), [M17 deployment report](docs/testing/M17_DEPLOYMENT_REPORT.md)
 - [Module execution tracker](docs/MODULE_EXECUTION_TRACKER.md), test reports: [M04](docs/testing/M04_TEST_REPORT.md), [M05](docs/testing/M05_TEST_REPORT.md), [M05 benchmark](docs/testing/M05_BENCHMARK_REPORT.md)
 - [Entity resolution benchmark (synthetic)](docs/benchmarks/trinetra_entity_resolution.json)
 - [Fusion benchmark and calibration (synthetic)](docs/benchmarks/trinetra_fusion.json)
@@ -121,4 +122,16 @@ app = services.app()   # FastAPI app; TRINETRA_AUDIT_KEY must be set
 ```
 
 `build_services` refuses the LDRM mock adapters unless `TRINETRA_DEMO_MODE=true`.
-No production deployment is configured by this repository.
+
+## Container deployment (single server)
+
+```bash
+deploy/setup.sh                 # owner-only secrets, data directories and .env
+docker compose up -d --build    # api (internal network, no egress) + gateway on 127.0.0.1:8080
+scripts/deploy_smoke_test.sh    # health, connectivity, protected metrics, egress blocked, backup
+```
+
+Synthetic demonstration: `docker compose -f docker-compose.demo.yml up -d --build` (127.0.0.1:8090).
+The production entry point (`python -m dfap.trinetra.serve`) uses TRINETRA's local identity and case
+management. TLS, alerting and hosted CI are documented but were not exercised on real infrastructure;
+see the [M17 deployment report](docs/testing/M17_DEPLOYMENT_REPORT.md).

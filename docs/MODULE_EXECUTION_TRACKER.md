@@ -29,7 +29,7 @@ Last updated: 2026-12-24.
 | 14 | AI Investigation Assistant | COMPLETED | 2026-12-24 |
 | 15 | Security and Privacy Architecture | COMPLETED | 2026-12-24 |
 | 16 | Performance Optimization and Testing | COMPLETED | 2026-12-24 |
-| 17 | *(title not yet provided)* | PENDING | — |
+| 17 | Deployment and Production Architecture | COMPLETED | 2026-12-24 |
 | 18 | *(title not yet provided)* | PENDING | — |
 
 ---
@@ -578,6 +578,37 @@ Last updated: 2026-12-24.
   * isolated parsing adds about 0.1 s per file;
   * the CI workflow has not yet run on hosted runners.
 
-## 17–18 — PENDING
+## 17 — Deployment and Production Architecture — COMPLETED
 
-Not started at the time of the M16 commit.
+* **Audit:** no deployment existed. Required services, derived from the code: the API (agents, SQLite, sealed
+  evidence) and the gateway. Optional: a local model and a backup job. Runtime dependencies were measured, so
+  torch, shap and stumpy are excluded; `requirements-runtime.txt` pins 45 packages with hashes.
+* **Built:**
+  * multi-stage non-root Dockerfiles for the API and gateway;
+  * `docker-compose.yml`: internal network with no egress, a single published port on loopback, read-only
+    filesystems, dropped capabilities, resource limits; profiles `ai` and `ops`; TLS, egress and demo variants;
+  * `.env.example`, `TRINETRA_*_FILE` secrets and `deploy/setup.sh`;
+  * production entry point `dfap/trinetra/serve.py` with configuration validation, a bootstrap administrator and
+    `NoHostCases`;
+  * `/health/live`, `/health/ready` and `/metrics`;
+  * `scripts/trinetra_migrate.py` (backup-based rollback);
+  * a backup profile and DR runbook;
+  * CI container job and a release workflow (approval-gated);
+  * nginx TLS sample;
+  * demo seeding (`--seed-size`, `--seed-complete`).
+* **Fixed:** restore over a leftover WAL file; backups of a fresh, empty database.
+* **Validated:**
+  * clean-environment install (no-cache build, setup, smoke, full synthetic investigation through the gateway):
+    `ok: true` in 2 min 5 s;
+  * production stack: healthy, egress blocked, metrics protected, backup and verified restore (5 evidence items);
+  * demo stack: medium case seeded and analysed in the container;
+  * Command Centre through the container gateway (screenshot `m17-01`).
+* **Tests:** `tests/test_trinetra_deployment.py` (7). Quality gate: **1,283 passed, 0 failed** (13 min 14 s); coverage `dfap` 80.9%, `dfap/trinetra` 93.3%; Node 17/17; lint and secret scan clean.
+* **Unverified:** CI and release on hosted runners, TLS with real certificates, the Ollama profile, the hosted
+  provider path, a restricted-network install, alerting, a host-loss drill, high availability.
+* **Docs:** `docs/deployment/{INSTALLATION_GUIDE,DOCKER_DEPLOYMENT,CONFIGURATION_GUIDE,ADMINISTRATOR_GUIDE,DISASTER_RECOVERY}.md`
+  and `docs/testing/M17_DEPLOYMENT_REPORT.md`.
+
+## 18 — PENDING
+
+Not started at the time of the M17 commit.

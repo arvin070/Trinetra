@@ -20,6 +20,14 @@ _FALSE = {"0", "false", "no", "off", ""}
 
 def _env(name: str, legacy: str | None = None, default: str | None = None) -> str | None:
     value = os.environ.get(f"TRINETRA_{name}")
+    if value is None:
+        # M17: Docker/Kubernetes secrets - TRINETRA_<NAME>_FILE names a file holding the value
+        path = os.environ.get(f"TRINETRA_{name}_FILE")
+        if path:
+            try:
+                value = Path(path).read_text(encoding="utf-8").strip()
+            except OSError:
+                raise ConfigurationError(f"TRINETRA_{name}_FILE cannot be read") from None
     if value is None and legacy:
         value = os.environ.get(legacy)
     return default if value is None else value

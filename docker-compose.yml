@@ -1,0 +1,106 @@
+# TRINETRA single-server deployment (program Module 17). Services follow the actual architecture:
+#   api      FastAPI + all agents (in-process bounded worker pools) + SQLite (WAL) + encrypted evidence store
+#   gateway  Command Centre static files + same-origin API proxy (the only published service)
+#   ollama   optional local model provider            (profile "ai")
+#   backup   one-shot protected backup                (profile "ops")
+# No separate database server, task queue or graph database: the implementation embeds SQLite, runs agents in
+# bounded in-process pools and analyses graphs with igraph in memory (see docs/deployment/DOCKER_DEPLOYMENT.md).
+#
+# First run:  deploy/setup.sh  &&  docker compose up -d --build
+name: trinetra
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: "20m", max-file: "5"}
+
+services:
+  api:
+    <<: *hardening
+    build: {context: ., dockerfile: deploy/docker/api.Dockerfile}
+    image: trinetra/api:${TRINETRA_VERSION:-1.0.0-rc1}
+    user: "${TRINETRA_UID:?run deploy/setup.sh}:${TRINETRA_GID:?run deploy/setup.sh}"
+    env_file: [.env]
+    environment:
+      TRINETRA_AUDIT_KEY_FILE: /run/secrets/audit_key
+      TRINETRA_EVIDENCE_KEY_FILE: /run/secrets/evidence_keys
+      TRINETRA_BACKUP_KEY_FILE: /run/secrets/backup_keys
+      TRINETRA_METRICS_TOKEN_FILE: /run/secrets/metrics_token
+      TRINETRA_BOOTSTRAP_ADMIN_PASSWORD_FILE: /run/secrets/bootstrap_admin_password
+      TRINETRA_DATA_DIR: /data
+      TRINETRA_DATABASE_PATH: /data/trinetra.sqlite3
+    secrets: [audit_key, evidence_keys, backup_keys, metrics_token, bootstrap_admin_password]
+    volumes:
+      - ./deploy/var/data:/data
+      - ./deploy/var/backups:/backups
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    networks: [backend]
+    mem_limit: ${TRINETRA_API_MEMORY:-4g}
+    pids_limit: 512
+    expose: ["8100"]
+
+  gateway:
+    <<: *hardening
+    build: {context: ., dockerfile: deploy/docker/gateway.Dockerfile}
+    image: trinetra/gateway:${TRINETRA_VERSION:-1.0.0-rc1}
+    environment:
+      TRINETRA_API_URL: http://api:8100
+      TRINETRA_GATEWAY_TRUST_PROXY: ${TRINETRA_GATEWAY_TRUST_PROXY:-false}
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["${TRINETRA_BIND:-127.0.0.1}:${TRINETRA_HTTP_PORT:-8080}:3000"]
+    tmpfs: ["/tmp:size=16m"]
+    networks: [frontend, backend]
+    mem_limit: 256m
+    pids_limit: 128
+
+  ollama:
+    <<: *hardening
+    profiles: [ai]
+    image: ollama/ollama:latest
+    read_only: false
+    volumes: ["ollama-models:/root/.ollama"]
+    networks: [backend]
+    mem_limit: ${TRINETRA_OLLAMA_MEMORY:-12g}
+
+  backup:
+    profiles: [ops]
+    image: trinetra/api:${TRINETRA_VERSION:-1.0.0-rc1}
+    user: "${TRINETRA_UID}:${TRINETRA_GID}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: [.env]
+    environment:
+      TRINETRA_AUDIT_KEY_FILE: /run/secrets/audit_key
+      TRINETRA_EVIDENCE_KEY_FILE: /run/secrets/evidence_keys
+      TRINETRA_BACKUP_KEY_FILE: /run/secrets/backup_keys
+      TRINETRA_DATA_DIR: /data
+      TRINETRA_DATABASE_PATH: /data/trinetra.sqlite3
+    secrets: [audit_key, evidence_keys, backup_keys]
+    volumes:
+      - ./deploy/var/data:/data
+      - ./deploy/var/backups:/backups
+    tmpfs: ["/tmp:size=1g"]
+    entrypoint: ["sh", "-c"]
+    command: ["python scripts/trinetra_backup.py create /backups/trinetra-$$(date -u +%Y%m%dT%H%M%SZ).zip && python scripts/trinetra_backup.py verify $$(ls -t /backups/trinetra-*.zip | head -1)"]
+    networks: [backend]
+
+networks:
+  frontend: {}
+  backend:
+    internal: true          # no route to the internet: evidence cannot leave through the API container
+
+volumes:
+  ollama-models: {}
+
+secrets:
+  audit_key: {file: ./deploy/secrets/audit_key}
+  evidence_keys: {file: ./deploy/secrets/evidence_keys}
+  backup_keys: {file: ./deploy/secrets/backup_keys}
+  metrics_token: {file: ./deploy/secrets/metrics_token}
+  bootstrap_admin_password: {file: ./deploy/secrets/bootstrap_admin_password}

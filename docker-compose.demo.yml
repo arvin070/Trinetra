@@ -1,0 +1,43 @@
+# TRINETRA SYNTHETIC DEMONSTRATION (program Module 17). Separate project, port and data directory from any real
+# deployment: mock-free local demo accounts, fictional synthetic case, banner on every page.
+#   docker compose -f docker-compose.demo.yml up -d --build
+#   demo accounts and passwords: deploy/var/demo/demo-accounts.txt (mode 0600, created on first start)
+name: trinetra-demo
+
+services:
+  demo-api:
+    build: {context: ., dockerfile: deploy/docker/api.Dockerfile}
+    image: trinetra/api:${TRINETRA_VERSION:-1.0.0-rc1}
+    user: "${TRINETRA_UID:-10001}:${TRINETRA_GID:-10001}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["python", "scripts/run_trinetra_command_centre.py"]
+    command: ["--demo", "--local-identity", "--seed-synthetic", "--seed-size", "${TRINETRA_DEMO_SIZE:-medium}",
+              "--seed-complete", "--host", "0.0.0.0", "--port", "8100"]
+    environment:
+      TRINETRA_DEMO_MODE: "true"
+      TRINETRA_DATA_DIR: /data
+      TRINETRA_DATABASE_PATH: /data/trinetra.sqlite3
+      TRINETRA_LOG_FORMAT: json
+      TRINETRA_ISOLATE_PARSING: "true"
+    volumes: ["./deploy/var/demo:/data"]
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    networks: [backend]
+    mem_limit: 4g
+
+  demo-gateway:
+    build: {context: ., dockerfile: deploy/docker/gateway.Dockerfile}
+    image: trinetra/gateway:${TRINETRA_VERSION:-1.0.0-rc1}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment: {TRINETRA_API_URL: "http://demo-api:8100"}
+    depends_on:
+      demo-api: {condition: service_healthy}
+    ports: ["127.0.0.1:${TRINETRA_DEMO_PORT:-8090}:3000"]
+    networks: [frontend, backend]
+
+networks:
+  frontend: {}
+  backend: {internal: true}

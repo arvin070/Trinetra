@@ -1,0 +1,48 @@
+# TRINETRA release (program Module 17). Triggered by a version tag. Builds and verifies artifacts; publishing them
+# requires approval through the protected "production" environment (configure required reviewers in the
+# repository settings - the workflow cannot approve itself).
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Quality gate
+        run: |
+          pipx install uv
+          uv python install 3.13 && uv venv venv --python 3.13
+          uv pip install --python venv/bin/python -r requirements-lock.txt -r requirements-dev.txt
+          AUDIT=1 scripts/quality_gate.sh
+      - name: Build images and artifacts
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          export TRINETRA_VERSION="$VERSION"
+          cp .env.example .env
+          docker compose build
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="trinetra-$VERSION/" -o "dist/trinetra-$VERSION-source.tar.gz" HEAD
+          docker save "trinetra/api:$VERSION" | gzip > "dist/trinetra-api-$VERSION.image.tar.gz"
+          docker save "trinetra/gateway:$VERSION" | gzip > "dist/trinetra-gateway-$VERSION.image.tar.gz"
+          cp requirements-runtime.txt "dist/trinetra-$VERSION-runtime-sbom.txt"
+          (cd dist && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with: {name: trinetra-release, path: dist/, retention-days: 30}
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production          # required reviewers approve before this job runs
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: trinetra-release, path: dist/}
+      - name: Verify checksums
+        run: cd dist && sha256sum -c SHA256SUMS
+      - name: Create GitHub release (draft)
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --repo "$GITHUB_REPOSITORY" --title "TRINETRA $GITHUB_REF_NAME" --notes-file /dev/null

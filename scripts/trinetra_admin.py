@@ -39,6 +39,7 @@ def main(argv=None):
     c.add_argument("--username", required=True)
     c.add_argument("--role", required=True)
     c.add_argument("--display-name", required=True)
+    c.add_argument("--password-file", help="read the initial password from this file (non-interactive use)")
     sub.add_parser("list-users")
     sub.add_parser("posture")
     a = ap.parse_args(argv)
@@ -48,9 +49,12 @@ def main(argv=None):
         return
     store = _store()
     if a.cmd == "create-user":
-        pw = getpass.getpass("Initial password (min length per policy): ")
-        if pw != getpass.getpass("Repeat: "):
-            sys.exit("Passwords differ")
+        if a.password_file:
+            pw = Path(a.password_file).read_text(encoding="utf-8").strip()
+        else:
+            pw = getpass.getpass("Initial password (min length per policy): ")
+            if pw != getpass.getpass("Repeat: "):
+                sys.exit("Passwords differ")
         user = store.create_user("cli-admin", username=a.username, display_name=a.display_name, role=a.role,
                                  password=pw, must_change_password=True)
         print(json.dumps(user, indent=1))

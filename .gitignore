@@ -25,3 +25,7 @@ demo-tokens.txt
 .coverage*
 !.coveragerc
 htmlcov/
+
+# M17: deployment secrets and runtime data
+deploy/secrets/
+deploy/var/

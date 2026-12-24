@@ -99,7 +99,8 @@ def main(argv=None):
             services.security.identity.revoke(sid, "demo-launcher", "SEEDING_COMPLETE")
     print(f"[TRINETRA] SYNTHETIC DEMONSTRATION MODE - {note}")
     import uvicorn
-    uvicorn.run(services.app(), host=args.host, port=args.port, log_level="warning",
+    from dfap.trinetra.serve import app as build_app   # includes /health/live, /health/ready, /metrics (Module 17)
+    uvicorn.run(build_app(services), host=args.host, port=args.port, log_level="warning",
                 ssl_certfile=args.ssl_certfile, ssl_keyfile=args.ssl_keyfile)
 
 
@@ -178,7 +179,7 @@ def seed(services, tokens, ids=None, size="small", complete=False):
         services.command.admission.request(credential=by_user["inv-001"], case_id=case_id, source_name=name, raw=raw,
                                            evidence_basis="SYNTHETIC", authority_reference="SYNTHETIC-DEMO-DATASET",
                                            declared_domain=opts.pop("declared_domain", None), options=opts)
-    print(f"[TRINETRA] Synthetic case {case_id} ready; {len(files)} files staged for admission.")
+    print(f"[TRINETRA] Synthetic case {case_id} ready; {len(files)} files staged for admission.", flush=True)
     if complete:
         _complete(services, by_user, case_id)
 
@@ -205,7 +206,7 @@ def _complete(services, by_user, case_id):
         time.sleep(0.2)
     orc.ldra.analyse(credential=by_user["inv-001"], case_id=case_id)
     print(f"[TRINETRA] Synthetic case {case_id}: {len(jobs)} files ingested, workflow {wf['workflow_id']} run, "
-          "gap analysis created.")
+          "gap analysis created.", flush=True)
 
 
 if __name__ == "__main__":

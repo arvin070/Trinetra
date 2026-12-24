@@ -1,0 +1,17 @@
+# M17: what the TRINETRA API process needs at run time (measured from the modules the TRINETRA suites load).
+# Excludes legacy DFAP research dependencies (torch, torch-geometric, shap, stumpy) and test tools.
+# Compile: uv pip compile requirements-runtime.in -c requirements-lock.txt --python-version 3.13 -o requirements-runtime.txt
+fastapi
+uvicorn
+pydantic
+cryptography
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+duckdb
+splink
+python-igraph
+openpyxl
+python-dateutil

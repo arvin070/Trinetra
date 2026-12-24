@@ -1,0 +1,7 @@
+# Optional override: give the API outbound network access - ONLY for an explicitly approved hosted model provider
+# (TRINETRA_APPROVED_EXTERNAL_MODEL_PROVIDERS). Without this file the API container has no route to the internet.
+services:
+  api:
+    networks: [backend, egress]
+networks:
+  egress: {}

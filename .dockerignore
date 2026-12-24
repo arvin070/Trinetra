@@ -1,0 +1,21 @@
+# M17: build context hygiene - no data, keys, virtualenvs, tests or VCS metadata enter images
+.git
+.github
+venv
+**/__pycache__
+**/*.pyc
+data
+output
+output_run*
+scratch
+tests
+docs
+.coverage*
+htmlcov
+deploy/secrets
+**/*.key
+**/*.pem
+**/demo-tokens.txt
+**/demo-accounts.txt
+**/node_modules
+frontend/chandiger hackathon/dfap-prototype/tests

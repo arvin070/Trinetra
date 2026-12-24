@@ -84,8 +84,12 @@ function createGateway({ frontendDir, legacyDir, upstream, timeoutMs = 120000 } 
         for (const h of FORWARD) if (req.headers[h] !== undefined) headers[h] = req.headers[h];
         // M15: the API sees the real client (for sign-in throttling) and the original scheme. Values supplied by
         // the browser are replaced, never appended, so a client cannot spoof them through the gateway.
-        headers['x-forwarded-for'] = (req.socket && req.socket.remoteAddress) || 'unknown';
-        headers['x-forwarded-proto'] = req.socket && req.socket.encrypted ? 'https' : 'http';
+        const observed = (req.socket && req.socket.remoteAddress) || 'unknown';
+        const viaProxy = process.env.TRINETRA_GATEWAY_TRUST_PROXY === 'true';   // M17: a TLS proxy you control in front
+        const fwd = viaProxy && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : '';
+        headers['x-forwarded-for'] = (fwd || observed).slice(0, 64);
+        headers['x-forwarded-proto'] = viaProxy && req.headers['x-forwarded-proto'] === 'https' ? 'https'
+            : (req.socket && req.socket.encrypted ? 'https' : 'http');
         const transport = target.protocol === 'https:' ? https : http;
         const upstreamReq = transport.request({
             hostname: target.hostname, port: target.port || (target.protocol === 'https:' ? 443 : 80), method: req.method,

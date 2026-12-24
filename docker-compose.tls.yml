@@ -1,0 +1,16 @@
+# Optional override: TLS terminated by the gateway itself (no reverse proxy).
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
+# Put the certificate and key at deploy/secrets/tls_cert.pem and deploy/secrets/tls_key.pem (mode 0600).
+services:
+  gateway:
+    user: "${TRINETRA_UID}:${TRINETRA_GID}"
+    environment:
+      TRINETRA_TLS_CERT: /run/secrets/tls_cert
+      TRINETRA_TLS_KEY: /run/secrets/tls_key
+    secrets: [tls_cert, tls_key]
+  api:
+    environment:
+      TRINETRA_REQUIRE_HTTPS: "true"
+secrets:
+  tls_cert: {file: ./deploy/secrets/tls_cert.pem}
+  tls_key: {file: ./deploy/secrets/tls_key.pem}

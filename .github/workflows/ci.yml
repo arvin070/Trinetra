@@ -24,3 +24,20 @@ jobs:
           uv pip install --python venv/bin/python -r requirements-lock.txt -r requirements-dev.txt
       - name: Quality gate (lint, secrets, frontend, tests with coverage, dependency audit)
         run: AUDIT=1 scripts/quality_gate.sh
+
+  containers:
+    # M17: container build validation and a smoke test of the hardened stack (synthetic, throwaway secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: quality-gate
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose files are valid
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.demo.yml config --quiet
+      - name: Build images
+        run: docker compose build
+      - name: Smoke test (setup, start, health, bootstrap sign-in, backup)
+        run: scripts/deploy_smoke_test.sh
