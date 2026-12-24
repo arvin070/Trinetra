@@ -92,7 +92,7 @@ labelled as automated demo seeding, not as human reviews. `TRINETRA_DEMO_SIZE` s
 ## Local development
 
 ```bash
-uv venv venv --python 3.13 && uv pip install --python venv/bin/python -r requirements-lock.txt -r requirements-dev.txt
+scripts/ci_install.sh             # pinned environment in ./venv (torch CPU build from the PyTorch index)
 scripts/quality_gate.sh                       # lint, secrets, frontend, tests with coverage
 TRINETRA_DEMO_MODE=true venv/bin/python scripts/run_trinetra_command_centre.py --demo --local-identity --seed-synthetic --seed-complete
 (cd "frontend/chandiger hackathon/dfap-prototype" && TRINETRA_API_URL=http://127.0.0.1:8100 node command-centre.js)

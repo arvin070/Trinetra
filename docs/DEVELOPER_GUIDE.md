@@ -3,8 +3,7 @@
 ## Set-up
 
 ```bash
-uv venv venv --python 3.13
-uv pip install --python venv/bin/python -r requirements-lock.txt -r requirements-dev.txt
+scripts/ci_install.sh             # pinned environment in ./venv (torch CPU build from the PyTorch index)
 scripts/quality_gate.sh            # lint, secret scan, frontend tests, full suite with coverage
 AUDIT=1 scripts/quality_gate.sh    # adds pip-audit (needs network)
 ```
@@ -13,6 +12,9 @@ AUDIT=1 scripts/quality_gate.sh    # adds pip-audit (needs network)
 * Always target `tests/`: `venv/bin/python -m pytest tests -q -p no:cacheprovider`.
 * Some legacy suites write into the tracked `data/` directory. Restore it afterwards:
   `git checkout -- data && git clean -fdq data`.
+* The preserved DFAP suites need the WP1/M3 pipeline outputs in `output/` (git-ignored). The quality gate
+  builds them on a fresh clone; by hand: `for m in pipeline build-graph extract-features run-m3; do
+  venv/bin/python main.py --mode $m; done`.
 * Frontend: `cd "frontend/chandiger hackathon/dfap-prototype" && node --test tests/`. It needs no npm packages.
 
 ## Repository layout

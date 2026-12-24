@@ -23,6 +23,12 @@ step "frontend: syntax and unit tests"
 git ls-files -z -- 'frontend/chandiger hackathon/dfap-prototype/*.js' 'frontend/chandiger hackathon/dfap-prototype/frontend/command-centre/js/*.mjs' \
   | while IFS= read -r -d '' f; do node --check "$f"; done
 (cd "frontend/chandiger hackathon/dfap-prototype" && node --test tests/)
+# The preserved DFAP suites (WP4, M13/M14 investigation layer) read the frozen WP1/M3 pipeline outputs in
+# output/ (git-ignored, deterministic, seed 42). A fresh clone has none: build them once from data/.
+if [[ ! -f output/canonical_events.parquet || ! -f output/frozen_baseline_manifest.json ]]; then
+  step "fixtures: build the DFAP pipeline artifacts (output/)"
+  for mode in pipeline build-graph extract-features run-m3; do $PY main.py --mode "$mode" > /dev/null; done
+fi
 if [[ "${QUICK:-0}" == "1" ]]; then
   step "tests: TRINETRA suites"
   $PY -m pytest tests/test_trinetra_*.py -q -p no:cacheprovider

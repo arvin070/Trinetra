@@ -1,5 +1,5 @@
 # Pinned versions of the environment TRINETRA M15 was tested and audited with (pip-audit 2026-12-24: 0 known vulnerabilities).
-# Install reproducibly with: uv pip install -r requirements-lock.txt
+# Install reproducibly with: scripts/ci_install.sh (torch==...+cpu comes from the PyTorch CPU index; see the script).
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.5
 aiosignal==1.4.0

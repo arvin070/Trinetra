@@ -18,10 +18,7 @@ jobs:
           node-version: "20"
       - uses: astral-sh/setup-uv@v5
       - name: Python environment (pinned)
-        run: |
-          uv python install 3.13
-          uv venv venv --python 3.13
-          uv pip install --python venv/bin/python -r requirements-lock.txt -r requirements-dev.txt
+        run: scripts/ci_install.sh
       - name: Quality gate (lint, secrets, frontend, tests with coverage, dependency audit)
         run: AUDIT=1 scripts/quality_gate.sh
 

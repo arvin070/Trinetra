@@ -16,8 +16,7 @@ jobs:
       - name: Quality gate
         run: |
           pipx install uv
-          uv python install 3.13 && uv venv venv --python 3.13
-          uv pip install --python venv/bin/python -r requirements-lock.txt -r requirements-dev.txt
+          scripts/ci_install.sh
           AUDIT=1 scripts/quality_gate.sh
       - name: Build images and artifacts
         run: |

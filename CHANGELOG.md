@@ -10,6 +10,7 @@ First release candidate of the complete platform. **Not declared production-read
 Container images are tagged `trinetra/api:1.0.0-rc1` and `trinetra/gateway:1.0.0-rc1`.
 
 ### Module 18 — Final integration and validation
+- CI fix (first hosted run): install the `torch==2.15.0+cpu` pin from the PyTorch CPU index only (`scripts/ci_install.sh`), and build the git-ignored DFAP pipeline fixtures (`output/`) in the quality gate on a fresh clone. Verified in a clean checkout: 1,308 passed, 0 failed.
 - Added a fictional financial-fraud dataset (`dfap/trinetra/demo/fraud_case.py`): calls, internet sessions,
   transactions, social media and email. It includes conflicting identifiers, namesakes, mule pass-through, a
   transfer burst, an extreme amount, a missing CDR period, unusable rows, and simulated authorized responses.
