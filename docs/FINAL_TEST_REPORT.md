@@ -128,6 +128,10 @@ The hosted run also exposed a real race in the orchestration engine:
 * the fix stops other threads advancing a workflow while one of its tasks is completing;
 * the regression test `test_13b_status_not_published_before_context_merge` fails without the fix.
 
+4. **Timing budget.** One DFAP wall-clock benchmark (100,000 linkage pairs in under 25 s) took 26.1 s on the
+   runner, against 10 s on the development host. CI scales that budget by `DFAP_PERF_BUDGET_SCALE=2`.
+   Local runs keep 25 s, and the test's equality and parity checks are unchanged.
+
 After these changes: 1,309 tests on the development host (all run). On a runner without Ollama: 1,290 run and
 19 are skipped.
 

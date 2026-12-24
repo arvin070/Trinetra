@@ -287,8 +287,11 @@ def test_equivalent_er_speed_benchmark_1k_10k_100k():
         print(f"    Peak Memory: {batch_peak / (1024*1024):.2f} MB")
         print(f"  Batch Total / Streaming Total: {ratio:.2f}x")
 
-        assert t_stream_total < 25.0, f"Streaming {target_n} pairs must finish under 25s"
-        assert t_batch_total < 25.0, f"Batch {target_n} pairs must finish under 25s"
+        # Wall-clock budget: 25 s on a developer workstation. Shared CI runners are ~2.6x slower and set
+        # DFAP_PERF_BUDGET_SCALE (see .github/workflows/ci.yml); the parity and equality checks never scale.
+        budget = 25.0 * float(os.environ.get("DFAP_PERF_BUDGET_SCALE", "1"))
+        assert t_stream_total < budget, f"Streaming {target_n} pairs must finish under {budget:g}s"
+        assert t_batch_total < budget, f"Batch {target_n} pairs must finish under {budget:g}s"
         assert 0.80 <= ratio <= 1.30, f"Equivalent workload ratio must reflect parity (got {ratio:.2f}x)"
 
 

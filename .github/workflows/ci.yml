@@ -20,6 +20,9 @@ jobs:
       - name: Python environment (pinned)
         run: scripts/ci_install.sh
       - name: Quality gate (lint, secrets, frontend, tests with coverage, dependency audit)
+        # Shared runners are ~2.6x slower than a workstation: one DFAP wall-clock benchmark
+        # (tests/wp4/test_enterprise_certification.py) scales its 25 s budget by this factor.
+        env: {DFAP_PERF_BUDGET_SCALE: "2"}
         run: AUDIT=1 scripts/quality_gate.sh
 
   containers:
