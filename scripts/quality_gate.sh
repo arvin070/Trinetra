@@ -35,7 +35,7 @@ if [[ "${QUICK:-0}" == "1" ]]; then
 else
   step "tests: full suite with coverage"
   rm -rf .coverage-data && mkdir -p .coverage-data
-  $PY -m coverage run -m pytest tests -q -p no:cacheprovider
+  $PY -m coverage run -m pytest tests -q -rs -p no:cacheprovider
   $PY -m coverage combine -q
   step "coverage: TRINETRA >= 90%, repository >= 78%"
   $PY -m coverage report --include='dfap/trinetra/*' --fail-under=90 | grep TOTAL

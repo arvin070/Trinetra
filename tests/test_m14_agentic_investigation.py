@@ -34,6 +34,7 @@ def orchestrator(workspace_backend):
     return AgenticInvestigationOrchestrator(workspace_backend)
 
 
+@pytest.mark.requires_ollama
 def test_ollama_health():
     """Verify local Ollama health check responds OK with available models."""
     client = OllamaClient()
@@ -52,6 +53,7 @@ def test_ollama_unavailable():
         bad_client.generate("Test prompt")
 
 
+@pytest.mark.requires_ollama
 def test_model_discovery_and_configuration():
     """Verify auto-discovery of local model or explicit configuration override."""
     client = OllamaClient()
@@ -145,6 +147,7 @@ def test_unavailable_question(orchestrator):
     assert "UNAVAILABLE" in res.answer
 
 
+@pytest.mark.requires_ollama
 def test_evidence_binding(orchestrator):
     """Verify actual tool execution populates authentic evidence references."""
     res = orchestrator.investigate(
@@ -155,6 +158,7 @@ def test_evidence_binding(orchestrator):
     assert any("EVD-" in ref or "ref:" in ref for ref in res.evidence_refs)
 
 
+@pytest.mark.requires_ollama
 def test_provenance_binding(orchestrator):
     """Verify actual tool execution populates authentic provenance references."""
     res = orchestrator.investigate(
@@ -165,6 +169,7 @@ def test_provenance_binding(orchestrator):
     assert any("PROV-" in ref for ref in res.provenance_refs)
 
 
+@pytest.mark.requires_ollama
 def test_m11_conflict_propagation(orchestrator):
     """Verify M11 evidential conflict propagates CONFLICTED status and human review requirement."""
     res = orchestrator.investigate(
@@ -176,6 +181,7 @@ def test_m11_conflict_propagation(orchestrator):
     assert "FINANCIAL vs SOCIAL" in res.answer or any("FINANCIAL vs SOCIAL" in str(c) for c in res.claims) or any("FINANCIAL vs SOCIAL" in a for a in res.next_actions)
 
 
+@pytest.mark.requires_ollama
 def test_m12_conflict_propagation(orchestrator):
     """Verify M12 forensic packet status CONFLICTED sets orchestrator status."""
     res = orchestrator.investigate(
@@ -207,6 +213,7 @@ def test_unsupported_claim_rejection(orchestrator):
         assert c["tool"] in tool_names
 
 
+@pytest.mark.requires_ollama
 def test_no_guilt_intent_inference(orchestrator):
     """Verify guilt query strictly refuses legal culpability determination."""
     res = orchestrator.investigate(
@@ -227,6 +234,7 @@ def test_deterministic_repeated_execution(orchestrator):
     assert r1.requires_human_review == r2.requires_human_review
 
 
+@pytest.mark.requires_ollama
 def test_four_domain_e2e_investigation(orchestrator):
     """Full 4-domain forensic E2E investigation demonstrating complete DFAP thesis."""
     res = orch = orchestrator.investigate(
@@ -260,6 +268,7 @@ def test_m13_cli_agent_investigate_and_trace(workspace_backend):
     assert "State Transitions" in out_trace
 
 
+@pytest.mark.requires_ollama
 def test_m14_copilot_routing(workspace_backend):
     """Verify InvestigationCopilot routes agent queries to agentic orchestrator."""
     copilot = InvestigationCopilot(workspace_backend)

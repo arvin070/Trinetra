@@ -50,6 +50,7 @@ assessment.
 | L20 | Unverified: CI and release workflows on hosted runners, TLS with real certificates, alerting rules, restricted-network installation, a host-loss recovery drill, and long-running operation. |
 | L21 | The legacy DFAP demo UI (`/legacy`) and the legacy research APIs remain for compatibility. They are disabled in the production image and API respectively, and are labelled as a research demo. They still contain demo-only weaknesses: the legacy UI builds markup with `innerHTML` (74 sites), and `dfap/api_workspace.py` advances LDRM with a fixed synthetic warrant reference. The Command Centre has no `innerHTML` use. |
 | L22 | Two agent layers coexist: the Module 01 grounded-agent base (used by fusion and ER) and the Module 04 orchestration contract. This is consistent but not unified ([AGENT_ARCHITECTURE.md](AGENT_ARCHITECTURE.md)). |
+| L24 | 19 legacy DFAP tests that need a live local LLM (Ollama) are skipped on hosted CI runners (`requires_ollama`), so CI does not cover LLM narrative, translation and the legacy agentic copilot; they run on hosts with Ollama. |
 | L23 | The legacy DFAP code base (195 modules outside `dfap/trinetra`) keeps its own patterns: broad `except Exception` blocks and a pickle-based model loader for trusted local artifacts only. Coverage of all of `dfap` is 80.9%, against 93.3% for `dfap/trinetra`. |
 
 ## Legal and organisational

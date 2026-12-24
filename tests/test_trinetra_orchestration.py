@@ -405,6 +405,27 @@ def test_12_workflow_recovery_after_interruption(tmp_path):
 
 
 # --------------------------------------------------------------------------- 13-15 context and events
+def test_13b_status_not_published_before_context_merge(world, monkeypatch):
+    """Regression (found on a hosted CI runner): the sweeper could advance a workflow between a task's state
+    commit and its context merge, so the workflow showed WAITING_FOR_APPROVAL while the context lacked the
+    report. Here the sweeper is forced to run inside that window."""
+    h, orc = world
+    eng, seen = orc.engine, []
+    real = eng.context.update_with_retry
+
+    def merge(case_id, **kw):
+        if str(kw.get("reason", "")).startswith("forensic_reporting") and kw.get("workflow_id"):
+            eng.sweep()   # another thread advancing the workflow mid-completion
+            seen.append(eng.get_workflow(credential=TOKEN, workflow_id=kw["workflow_id"])["status"])
+        return real(case_id, **kw)
+
+    monkeypatch.setattr(eng.context, "update_with_retry", merge)
+    wf = wait(eng, run(orc, "STANDARD_INVESTIGATION")["workflow_id"], states=SETTLED)
+    assert seen and seen[0] != "WAITING_FOR_APPROVAL", seen
+    assert wf["status"] == "WAITING_FOR_APPROVAL"
+    assert "FORENSIC_REPORTING" in orc.context.get(credential=TOKEN, case_id=CASE)["context"]["agent_outputs"]
+
+
 def test_13_shared_investigation_context(world):
     h, orc = world
     wf = wait(orc.engine, run(orc, "STANDARD_INVESTIGATION")["workflow_id"], states=SETTLED)

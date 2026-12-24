@@ -303,6 +303,7 @@ def test_event_sourced_decision_log():
     assert any(e["event_type"] == "OFFICER_REVIEW" for e in events)
 
 
+@pytest.mark.requires_ollama
 def test_regional_language_translation():
     """Verify Feature 5 translation to Hindi and Punjabi."""
     sample_text = "The subject was flagged for suspicious financial velocity."

@@ -11,6 +11,7 @@ def backend():
     register_four_domain_fixture(b)
     return b
 
+@pytest.mark.requires_ollama
 def test_generate_narrative_internal_brief(backend):
     gen = NarrativeGeneratorService(backend)
     nar = gen.generate_narrative(FND_4DOM_FUSED, NarrativeTemplate.INTERNAL_BRIEF)
@@ -22,6 +23,7 @@ def test_generate_narrative_internal_brief(backend):
     assert len(abstained) == 1
     assert "ABSTENTION REQUIRED" in abstained[0].text
     
+@pytest.mark.requires_ollama
 def test_invalid_citation_rejection(backend):
     gen = NarrativeGeneratorService(backend)
     bad_claim = Claim(
@@ -37,6 +39,7 @@ def test_invalid_citation_rejection(backend):
     validated = gen._validate_and_retry_claim(bad_claim, valid_ev_ids, FND_4DOM_FUSED, max_retries=2)
     assert validated.manual_drafting_required == True
 
+@pytest.mark.requires_ollama
 def test_repeated_evidence_flag(backend):
     gen = NarrativeGeneratorService(backend)
     nar = gen.generate_narrative(FND_4DOM_FUSED, NarrativeTemplate.INTERNAL_BRIEF)
@@ -57,6 +60,7 @@ def test_repeated_evidence_flag(backend):
         rendered = gen.render_narrative(nar)
         assert "[Warning: Repeated citation usage" in rendered
 
+@pytest.mark.requires_ollama
 def test_court_summary_separation(backend):
     gen = NarrativeGeneratorService(backend)
     nar = gen.generate_narrative(FND_4DOM_FUSED, NarrativeTemplate.COURT_SUMMARY)
@@ -71,6 +75,7 @@ def test_court_summary_separation(backend):
     assert "--- Investigative Interpretation ---" in rendered
     assert "AI synth claim" in rendered.split("--- Investigative Interpretation ---")[1]
 
+@pytest.mark.requires_ollama
 def test_m4_m12_immutability(backend):
     # Simply ensures we don't modify the graph
     edges_before = len(backend.evidence_engine.graph.edges)

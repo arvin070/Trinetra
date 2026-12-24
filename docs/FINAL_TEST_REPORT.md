@@ -109,7 +109,29 @@ and limits: [testing/AI_MODEL_EVALUATION.md](testing/AI_MODEL_EVALUATION.md).
 | Dangling `DFAP---Lunar` gitlink (no `.gitmodules`) | Repository audit | Removed from the index | — |
 | Demo dataset below detector minimums (0 anomalies) | First end-to-end run | Dataset made realistic. **Not a code defect:** the detectors correctly abstained. | `test_planted_patterns_are_found_and_namesakes_kept_apart` |
 
-## 6. Not covered
+## 6. Hosted CI (GitHub Actions, after the release candidate)
+
+The first hosted runs failed for three environment reasons. Each was fixed and verified in a clean copy:
+
+1. **Dependency install.** The lock's `torch==2.15.0+cpu` exists only on the PyTorch CPU index.
+   `scripts/ci_install.sh` installs it alone from that index, without `unsafe-best-match`.
+2. **Missing fixtures.** The git-ignored DFAP pipeline fixtures (`output/`) were missing. The gate builds them on
+   a fresh clone.
+3. **No local model.** 19 DFAP tests need a live local Ollama model. They are marked `requires_ollama`, run
+   wherever Ollama answers (they pass on the development host: 64/64 in those files), and are reported as
+   **SKIPPED** with the reason on runners without one. **CI does not cover these 19 tests.**
+
+The hosted run also exposed a real race in the orchestration engine:
+* the periodic sweeper could publish a workflow's status, or start dependent tasks, between a task's state
+  commit and its context merge;
+* the effect was a workflow shown as `WAITING_FOR_APPROVAL` while the context lacked the report;
+* the fix stops other threads advancing a workflow while one of its tasks is completing;
+* the regression test `test_13b_status_not_published_before_context_merge` fails without the fix.
+
+After these changes: 1,309 tests on the development host (all run). On a runner without Ollama: 1,290 run and
+19 are skipped.
+
+## 7. Not covered
 
 * hosted CI runners;
 * TLS with certificates;

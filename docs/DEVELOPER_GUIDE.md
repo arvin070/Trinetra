@@ -15,6 +15,9 @@ AUDIT=1 scripts/quality_gate.sh    # adds pip-audit (needs network)
 * The preserved DFAP suites need the WP1/M3 pipeline outputs in `output/` (git-ignored). The quality gate
   builds them on a fresh clone; by hand: `for m in pipeline build-graph extract-features run-m3; do
   venv/bin/python main.py --mode $m; done`.
+* Tests marked `requires_ollama` (19 DFAP tests using a live local LLM) run when an Ollama server answers at
+  `OLLAMA_BASE_URL` (default `http://localhost:11434`) and are reported as SKIPPED otherwise. The gate prints
+  every skip with its reason (`-rs`).
 * Frontend: `cd "frontend/chandiger hackathon/dfap-prototype" && node --test tests/`. It needs no npm packages.
 
 ## Repository layout

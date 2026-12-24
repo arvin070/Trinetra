@@ -23,6 +23,7 @@ def lang_setup(tmp_path):
 
 
 # TEST 1 — Hindi -> English translation schema
+@pytest.mark.requires_ollama
 def test_1_hindi_to_english_schema(lang_setup):
     service, _ = lang_setup
     hindi_text = "खाता संख्या ACC-99420 में संदिग्ध नकद जमा पाया गया है।"
@@ -37,6 +38,7 @@ def test_1_hindi_to_english_schema(lang_setup):
 
 
 # TEST 2 — Punjabi -> English translation schema
+@pytest.mark.requires_ollama
 def test_2_punjabi_to_english_schema(lang_setup):
     service, _ = lang_setup
     punjabi_text = "ਖਾਤਾ ਨੰਬਰ ACC-99420 ਵਿੱਚ ਸ਼ੱਕੀ ਲੈਣ-ਦੇਣ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ।"

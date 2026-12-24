@@ -7,6 +7,7 @@ import sys
 # does not depend on a ./venv existing next to the dfap-cli wrapper.
 CLI = [sys.executable, "-m", "dfap.wp4.cli"]
 
+@pytest.mark.requires_ollama
 def test_agent_investigate_args():
     cmd1 = [
         *CLI,
@@ -21,6 +22,7 @@ def test_agent_investigate_args():
     assert "CONFLICTED" in res1.stdout or "COMPLETED" in res1.stdout or "HUMAN_REVIEW_REQUIRED" in res1.stdout
     assert "finding_explainability" in res1.stdout or "cross_domain_conflict" in res1.stdout or "EVD-" in res1.stdout
 
+@pytest.mark.requires_ollama
 def test_agent_investigate_args_2():
     cmd2 = [
         *CLI,

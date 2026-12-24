@@ -75,6 +75,11 @@ class OrchestrationEngine:
         self._queue: queue.PriorityQueue = queue.PriorityQueue()
         self._seq = itertools.count()
         self._tokens: dict[str, CancelToken] = {}
+        # Completions in flight per workflow: a task's state commit and its context merge happen in two steps,
+        # and no other thread (sweeper, sibling tasks) may advance the workflow in between - otherwise the
+        # workflow status, or a dependent task's context_version, could miss that task's output.
+        self._completing: dict[str, int] = {}
+        self._completing_lock = threading.Lock()
         self._timers: list[threading.Timer] = []
         self._stop = threading.Event()
         self._workers: list[threading.Thread] = []
@@ -295,6 +300,9 @@ class OrchestrationEngine:
                       state=state.value, detail={"step_id": task["step_id"], "reason": reason})
 
     def _advance(self, workflow_id: str):
+        with self._completing_lock:
+            if self._completing.get(workflow_id):
+                return   # a task of this workflow is mid-completion; it advances the workflow when done
         ready = []
         finished = None
         with self.repository.transaction():
@@ -507,8 +515,17 @@ class OrchestrationEngine:
             payload = self._input(task, wf)
             outcome, output, error, seconds, cpu = self._run_watched(agent, ctx, payload, task["timeout_seconds"])
             self._tokens.pop(task_id, None)
-            self._complete(task, wf, spec, attempt, base, outcome, output, error, seconds, cpu, ctx)
-            self._advance(task["workflow_id"])
+            wid = task["workflow_id"]
+            with self._completing_lock:
+                self._completing[wid] = self._completing.get(wid, 0) + 1
+            try:
+                self._complete(task, wf, spec, attempt, base, outcome, output, error, seconds, cpu, ctx)
+            finally:
+                with self._completing_lock:
+                    left = self._completing.pop(wid) - 1
+                    if left:
+                        self._completing[wid] = left
+            self._advance(wid)   # after the context merge; whichever completion finishes last advances
 
     def _run_watched(self, agent, ctx, payload, timeout):
         box = {}
