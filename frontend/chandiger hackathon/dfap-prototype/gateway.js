@@ -13,6 +13,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
+const https = require('node:https');
 const net = require('node:net');
 const { URL } = require('node:url');
 
@@ -32,6 +33,7 @@ const STREAM = /^\/api\/trinetra\/v1\/cases\/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\/st
 
 function securityHeaders(res, { html = false } = {}) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (res.socket && res.socket.encrypted) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -80,8 +82,13 @@ function createGateway({ frontendDir, legacyDir, upstream, timeoutMs = 120000 } 
     function proxy(req, res) {
         const headers = { host: target.host };
         for (const h of FORWARD) if (req.headers[h] !== undefined) headers[h] = req.headers[h];
-        const upstreamReq = http.request({
-            hostname: target.hostname, port: target.port || 80, method: req.method,
+        // M15: the API sees the real client (for sign-in throttling) and the original scheme. Values supplied by
+        // the browser are replaced, never appended, so a client cannot spoof them through the gateway.
+        headers['x-forwarded-for'] = (req.socket && req.socket.remoteAddress) || 'unknown';
+        headers['x-forwarded-proto'] = req.socket && req.socket.encrypted ? 'https' : 'http';
+        const transport = target.protocol === 'https:' ? https : http;
+        const upstreamReq = transport.request({
+            hostname: target.hostname, port: target.port || (target.protocol === 'https:' ? 443 : 80), method: req.method,
             path: req.url, headers, timeout: timeoutMs,
         }, (up) => {
             securityHeaders(res);

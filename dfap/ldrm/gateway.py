@@ -20,15 +20,23 @@ def initialize_ldrm(backend: InvestigationWorkspaceBackend) -> LawfulDataRequest
     repository = SQLiteRepository(root / 'ldrm.sqlite3')
     
     import secrets
+    # M15: the demo audit key is created exclusively with owner-only permissions and is never committed
+    # (data/ldrm/*.key is git-ignored); an existing key file must not be readable by others.
+    key_path = root / 'audit.key'
     try:
-        with open(root / 'audit.key', 'rb') as f:
-            audit_key = f.read()
-    except FileNotFoundError:
+        fd = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        if os.name == 'posix' and key_path.stat().st_mode & 0o077:
+            os.chmod(key_path, 0o600)
+        audit_key = key_path.read_bytes()
+    else:
         audit_key = secrets.token_bytes(32)
-        with open(root / 'audit.key', 'wb') as f:
+        with os.fdopen(fd, 'wb') as f:
             f.write(audit_key)
 
-    auth_adapter = DFAPAuthAdapter(tokens={"012345678901234567890123": "inv-001"})
+    # M15: no hard-coded bearer token - LDRM_DEMO_TOKENS (JSON token->user) or a random per-process token
+    demo_tokens = json.loads(os.getenv('LDRM_DEMO_TOKENS', '{}') or '{}') or {secrets.token_urlsafe(24): "inv-001"}
+    auth_adapter = DFAPAuthAdapter(tokens=demo_tokens)
     case_adapter = DFAPCaseAdapter(backend)
     evidence_adapter = DefaultEvidenceAdapter(repository)
     audit_shim = DFAPAuditAdapter()
@@ -42,7 +50,7 @@ def initialize_ldrm(backend: InvestigationWorkspaceBackend) -> LawfulDataRequest
         audit_adapter=audit_shim,
         evidence_adapter=evidence_adapter,
         ingestion_adapter=ingestion_adapter, audit_key=audit_key,
-        tokens={"012345678901234567890123": "inv-001"}
+        tokens=demo_tokens
     )
     
     # Ensure authorized institutional sender is configured and authorized via LDRM communication service

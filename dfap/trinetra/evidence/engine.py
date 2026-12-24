@@ -62,6 +62,13 @@ class UniversalIngestionEngine:
         self.repository, self.audit, self.grant_lookup = repository, audit, grant_lookup
         self.guard = CaseGuard(auth, cases, audit)
         apply_migrations(repository)
+        from dfap.trinetra.security.crypto import Cipher
+        self.cipher = Cipher.from_settings(self.settings)   # M15: evidence originals sealed at rest
+        from dfap.trinetra.security.crypto import register
+        register(repository, self.cipher)
+        if self.cipher is None and getattr(self.settings, "require_encryption_at_rest", False):
+            from dfap.trinetra.errors import ConfigurationError
+            raise ConfigurationError("TRINETRA_REQUIRE_ENCRYPTION_AT_REST is set but no evidence keyring is configured")
         workers = self.settings.ingest_workers
         self._executor = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="trinetra-ingest")
         self._capacity = threading.BoundedSemaphore(workers + self.settings.ingest_queue_size)
@@ -72,6 +79,16 @@ class UniversalIngestionEngine:
     # ------------------------------------------------------------ helpers
     def _db(self):
         return self.repository.connection
+
+    def _seal(self, raw, case_id, evidence_id, digest):
+        from dfap.trinetra.security.crypto import evidence_aad, seal
+        return seal(self.cipher, raw, evidence_aad(case_id, evidence_id, digest))
+
+    def original_bytes(self, row) -> bytes:
+        """Plaintext original of an evidence row (decrypts sealed originals; authenticated by row binding)."""
+        from dfap.trinetra.security.crypto import evidence_aad, open_blob
+        return open_blob(self.cipher, row["raw"], evidence_aad(row["case_id"], row["evidence_id"],
+                                                                row["source_sha256"]))
 
     def _history(self, evidence_id, case_id, actor, action, detail):
         seq = self._db().execute("SELECT COALESCE(MAX(sequence),0)+1 FROM trinetra_processing_history "
@@ -146,7 +163,8 @@ class UniversalIngestionEngine:
                     "INSERT INTO trinetra_evidence VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (evidence_id, case_id, source_name, digest, len(raw), detected_format,
                      mappings.canonical_domain(options.declared_domain), None, None, status, grant.grant_id,
-                     grant.evidence_basis, user.user_id, _now(), canonical_json(options.to_dict()), raw))
+                     grant.evidence_basis, user.user_id, _now(), canonical_json(options.to_dict()),
+                     self._seal(raw, case_id, evidence_id, digest)))
                 self._db().execute("INSERT INTO trinetra_ingestion_jobs (job_id, evidence_id, case_id, status, "
                                    "created_at) VALUES (?,?,?,?,?)",
                                    (job_id, evidence_id, case_id, "QUARANTINED" if format_error else "QUEUED",
@@ -241,7 +259,7 @@ class UniversalIngestionEngine:
             self._db().execute("UPDATE trinetra_ingestion_jobs SET status='RUNNING', started_at=? WHERE job_id=?",
                                (started, job_id))
             ev = self._db().execute("SELECT * FROM trinetra_evidence WHERE evidence_id=?", (evidence_id,)).fetchone()
-        raw = bytes(ev["raw"])
+        raw = self.original_bytes(ev)
         if hashlib.sha256(raw).hexdigest() != ev["source_sha256"]:
             raise EvidenceIntegrityError()
         opts = json.loads(ev["options"])
@@ -249,10 +267,11 @@ class UniversalIngestionEngine:
         progress = self._progress.setdefault(job_id, {})
         progress.update(phase="PARSING", records_seen=0)
         try:
-            parsed = formats.parse_source(ev["source_name"], raw,
-                                          max_records=self.settings.max_records_per_source,
-                                          max_columns=self.settings.max_columns,
-                                          max_xlsx_uncompressed=self.settings.max_xlsx_uncompressed_bytes)
+            from dfap.trinetra.security.sandbox import parse as isolated_parse   # M15: resource-limited parsing
+            parsed = isolated_parse(self.settings, ev["source_name"], raw,
+                                    max_records=self.settings.max_records_per_source,
+                                    max_columns=self.settings.max_columns,
+                                    max_xlsx_uncompressed=self.settings.max_xlsx_uncompressed_bytes)
         except InvalidSource as exc:
             with self.repository.transaction():
                 self._quarantine_source(case_id, evidence_id, job_id, "MALFORMED_SOURCE", str(exc),
@@ -388,7 +407,8 @@ class UniversalIngestionEngine:
                                  (evidence_id, case_id)).fetchone()
         if row is None:
             raise NotFound("Evidence not found")
-        if hashlib.sha256(bytes(row["raw"])).hexdigest() != row["source_sha256"] or len(row["raw"]) != row["size_bytes"]:
+        raw = self.original_bytes(row)
+        if hashlib.sha256(raw).hexdigest() != row["source_sha256"] or len(raw) != row["size_bytes"]:
             raise EvidenceIntegrityError()
         return row
 
@@ -423,12 +443,12 @@ class UniversalIngestionEngine:
             self._history(evidence_id, case_id, user.user_id, "ORIGINAL_READ", {})
             self.audit.log_event("EVIDENCE_ORIGINAL_READ", "TRINETRAEvidence", case_id, user.user_id,
                                  {"evidence_id": evidence_id, "source_sha256": row["source_sha256"]})
-        return bytes(row["raw"])
+        return self.original_bytes(row)
 
     @_locked
     def get_records(self, *, credential, case_id, evidence_id=None, offset=0, limit=100,
                     include_duplicates=True) -> dict:
-        self.guard.require(credential, case_id, READ)
+        user = self.guard.require(credential, case_id, READ)
         if not (isinstance(offset, int) and offset >= 0 and isinstance(limit, int) and 1 <= limit <= 1000):
             raise ValidationFailed("offset must be >= 0 and limit within 1..1000")
         query, args = "FROM trinetra_records WHERE case_id=?", [case_id]
@@ -439,6 +459,10 @@ class UniversalIngestionEngine:
         total = self._db().execute(f"SELECT count(*) {query}", args).fetchone()[0]
         rows = self._db().execute(f"SELECT record {query} ORDER BY occurred_at, record_id LIMIT ? OFFSET ?",
                                   args + [limit, offset]).fetchall()
+        # M15.11: evidence content access is recorded (which page of which evidence, never the content)
+        self.audit.log_event("EVIDENCE_RECORDS_READ", "TRINETRAEvidence", case_id, user.user_id,
+                             {"case_id": case_id, "evidence_id": evidence_id, "offset": offset, "limit": limit,
+                              "returned": len(rows)})
         return {"total": total, "offset": offset, "limit": limit, "records": [json.loads(r[0]) for r in rows]}
 
     @_locked

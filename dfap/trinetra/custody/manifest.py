@@ -113,8 +113,12 @@ def bundle(svc, case_id, actor, *, include_originals=False) -> tuple[bytes, dict
              "derived_runs": manifest["derived_runs"]}, indent=2, sort_keys=True).encode()
         if include_originals:
             with svc.repository.lock:
-                raw = db.execute("SELECT raw FROM trinetra_evidence WHERE evidence_id=?", (e["evidence_id"],)).fetchone()
-            files[f"originals/{e['evidence_id']}/{_safe(e['source_name'])}"] = bytes(raw["raw"])
+                raw = db.execute("SELECT raw, case_id, evidence_id, source_sha256 FROM trinetra_evidence WHERE "
+                                 "evidence_id=?", (e["evidence_id"],)).fetchone()
+            from dfap.trinetra.security.crypto import cipher_for, evidence_aad, open_blob
+            files[f"originals/{e['evidence_id']}/{_safe(e['source_name'])}"] = open_blob(
+                cipher_for(svc.repository), raw["raw"], evidence_aad(raw["case_id"], raw["evidence_id"],
+                                                                     raw["source_sha256"]))
     index = {"schema": "trinetra.bundle.v1", "case_id": case_id, "created_at": manifest["generated_at"],
              "created_by": actor, "manifest_sha256": manifest["manifest_sha256"], "includes_originals": include_originals,
              "files": {p: hashlib.sha256(b).hexdigest() for p, b in sorted(files.items())}}

@@ -101,6 +101,25 @@ class TrinetraSettings:
     # AI Investigation Assistant (M14).
     assistant_retention_days: int = 30
     embedding_model: str | None = None
+    # Security and privacy (M15). Key material is secret: never shown by public_dict or repr.
+    evidence_keys: str | None = field(default=None, repr=False)
+    evidence_key_file: str | None = None
+    backup_keys: str | None = field(default=None, repr=False)
+    backup_key_file: str | None = None
+    require_encryption_at_rest: bool = False
+    isolate_parsing: bool = False
+    parse_memory_mb: int = 1024
+    parse_cpu_seconds: int = 120
+    session_idle_minutes: int = 30
+    session_absolute_hours: int = 12
+    mfa_required_roles: tuple[str, ...] = ("ADMIN", "SUPERVISOR", "LEGAL_OFFICER", "AUDITOR")
+    login_max_failures: int = 5
+    login_lockout_minutes: int = 15
+    password_min_length: int = 12
+    require_https: bool = False
+    trust_forwarded_proto: bool = False
+    client_rate_per_minute: int = 1200
+    login_rate_per_minute: int = 10
     # Secret: supplied only through the environment / secret manager.
     audit_key: bytes | None = field(default=None, repr=False)
 
@@ -114,8 +133,8 @@ class TrinetraSettings:
         out = {}
         for item in fields(self):
             value = getattr(self, item.name)
-            if item.name == "audit_key":
-                out["audit_key_configured"] = value is not None
+            if item.name in {"audit_key", "evidence_keys", "backup_keys"}:
+                out[f"{item.name}_configured"] = value is not None
                 continue
             out[item.name] = str(value) if isinstance(value, Path) else value
         return out
@@ -180,6 +199,25 @@ class TrinetraSettings:
             hosted_model_api_key_env=_env("HOSTED_MODEL_API_KEY_ENV"),
             assistant_retention_days=_int("ASSISTANT_RETENTION_DAYS", 30, 1, 3650),
             embedding_model=_env("EMBEDDING_MODEL"),
+            evidence_keys=_env("EVIDENCE_KEYS"),
+            evidence_key_file=_env("EVIDENCE_KEY_FILE"),
+            backup_keys=_env("BACKUP_KEYS"),
+            backup_key_file=_env("BACKUP_KEY_FILE"),
+            require_encryption_at_rest=_bool("REQUIRE_ENCRYPTION_AT_REST"),
+            isolate_parsing=_bool("ISOLATE_PARSING", default="true"),
+            parse_memory_mb=_int("PARSE_MEMORY_MB", 1024, 64, 65_536),
+            parse_cpu_seconds=_int("PARSE_CPU_SECONDS", 120, 1, 86_400),
+            session_idle_minutes=_int("SESSION_IDLE_MINUTES", 30, 1, 1440),
+            session_absolute_hours=_int("SESSION_ABSOLUTE_HOURS", 12, 1, 168),
+            mfa_required_roles=tuple(r.strip().upper() for r in (_env(
+                "MFA_REQUIRED_ROLES", default="ADMIN,SUPERVISOR,LEGAL_OFFICER,AUDITOR") or "").split(",") if r.strip()),
+            login_max_failures=_int("LOGIN_MAX_FAILURES", 5, 1, 100),
+            login_lockout_minutes=_int("LOGIN_LOCKOUT_MINUTES", 15, 1, 1440),
+            password_min_length=_int("PASSWORD_MIN_LENGTH", 12, 8, 256),
+            require_https=_bool("REQUIRE_HTTPS"),
+            trust_forwarded_proto=_bool("TRUST_FORWARDED_PROTO"),
+            client_rate_per_minute=_int("CLIENT_RATE_PER_MINUTE", 1200, 1, 1_000_000),
+            login_rate_per_minute=_int("LOGIN_RATE_PER_MINUTE", 10, 1, 10_000),
             audit_key=key.encode() if key else None,
         )
 

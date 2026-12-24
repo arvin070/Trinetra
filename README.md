@@ -66,6 +66,11 @@ frozen analytical contracts remain intact; TRINETRA services live in
   gap or status; insufficient evidence stated, never guessed; streamed progress; consequential actions only
   as proposals a human confirms. Works fully without a language model; a local or explicitly approved hosted
   model may word the summary under per-sentence validation. Decision support only.
+- **Security and privacy (Module 15).** Optional TRINETRA accounts with scrypt passwords, TOTP MFA (required
+  for approver, auditor and admin roles), expiring revocable sessions, lockout and throttling; a least-privilege
+  RBAC matrix including an auditor role; AES-256-GCM encryption of evidence originals at rest; security headers,
+  HTTPS options and rate limits; isolated, resource-limited file parsing; protected, verified backups; privacy
+  inventory and retention maintenance. A self-assessment, not a certification.
 - **Shared foundation:** configuration, logging, errors, migrations, case guard and agent registry.
 
 Reporting agents and
@@ -91,6 +96,7 @@ Inputs must be authorised or synthetic; all tests use synthetic data only.
 - [Forensic Reporting Agent](docs/architecture/FORENSIC_REPORTING_AGENT.md), [reporting API](docs/api/REPORTING_API.md), [M12 test report](docs/testing/M12_TEST_REPORT.md)
 - [Investigation Command Centre](docs/frontend/COMMAND_CENTRE.md), [design system](docs/frontend/DESIGN_SYSTEM.md), [user guide](docs/frontend/USER_GUIDE.md), [M13 test report](docs/testing/M13_TEST_REPORT.md)
 - [AI Investigation Assistant](docs/architecture/AI_INVESTIGATION_ASSISTANT.md), [RAG pipeline](docs/architecture/RAG_PIPELINE.md), [assistant security](docs/security/AI_ASSISTANT_SECURITY.md), [M14 evaluation report](docs/testing/M14_EVALUATION_REPORT.md)
+- [Threat model](docs/security/THREAT_MODEL.md), [security architecture](docs/security/SECURITY_ARCHITECTURE.md), [access control](docs/security/ACCESS_CONTROL.md), [privacy architecture](docs/security/PRIVACY_ARCHITECTURE.md), [M15 security assessment](docs/security/M15_SECURITY_ASSESSMENT.md)
 - [Module execution tracker](docs/MODULE_EXECUTION_TRACKER.md), test reports: [M04](docs/testing/M04_TEST_REPORT.md), [M05](docs/testing/M05_TEST_REPORT.md), [M05 benchmark](docs/testing/M05_BENCHMARK_REPORT.md)
 - [Entity resolution benchmark (synthetic)](docs/benchmarks/trinetra_entity_resolution.json)
 - [Fusion benchmark and calibration (synthetic)](docs/benchmarks/trinetra_fusion.json)

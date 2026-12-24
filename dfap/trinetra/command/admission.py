@@ -49,6 +49,16 @@ class AdmissionService:
     def _db(self):
         return self.repository.connection
 
+    def _seal(self, raw, request_id, digest):   # M15: held uploads are sealed at rest like evidence originals
+        from dfap.trinetra.security.crypto import seal
+        return seal(getattr(self.engine, "cipher", None), raw, f"admission|{request_id}|{digest}")
+
+    def _open(self, r) -> bytes:
+        from dfap.trinetra.security.crypto import open_blob
+        # authenticated decryption; swapped plaintext is refused by the engine's grant binding to the SHA-256
+        return open_blob(getattr(self.engine, "cipher", None), r["content"],
+                         f"admission|{r['request_id']}|{r['source_sha256']}")
+
     def _grant(self, grant_id):
         if not isinstance(grant_id, str) or not grant_id.startswith("ADM-GRANT-"):
             return None
@@ -104,7 +114,8 @@ class AdmissionService:
                 "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (request_id, case_id, source_name, digest, len(raw), declared_domain, json.dumps(options, sort_keys=True),
                  evidence_basis,
-                 authority_reference.strip(), user.user_id, _now().isoformat(), "PENDING", raw))
+                 authority_reference.strip(), user.user_id, _now().isoformat(), "PENDING",
+                 self._seal(raw, request_id, digest)))
         self.audit.log_event("EVIDENCE_ADMISSION_REQUESTED", "TRINETRAAdmission", case_id, user.user_id,
                              {"request_id": request_id, "source_name": source_name, "source_sha256": digest,
                               "size_bytes": len(raw), "evidence_basis": evidence_basis})
@@ -174,7 +185,7 @@ class AdmissionService:
             stored = json.loads(r["ingest_options"] or "{}")
             options = options or IngestionOptions(declared_domain=r["declared_domain"], **stored)
             job = self.engine.submit(credential=credential, case_id=case_id, source_name=r["source_name"],
-                                     raw=bytes(r["content"]), grant_id=r["grant_id"], options=options)
+                                     raw=self._open(r), grant_id=r["grant_id"], options=options)
             with self.repository.transaction():
                 self._db().execute("UPDATE trinetra_admission_requests SET status='INGESTED', content=NULL, job_id=?, "
                                    "evidence_id=? WHERE request_id=?",

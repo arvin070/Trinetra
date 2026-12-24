@@ -19,6 +19,9 @@ Forensic report routes (generation, review, approval, finalization, redacted exp
 Investigation Command Centre routes (`/me`, `/command-centre/overview`, `/cases` management, `/cases/{case}/admissions`,
 `/cases/{case}/agent-board`, `/cases/{case}/security`, `/audit`, and the server-sent-events stream
 `/cases/{case}/events/live`) are documented in [frontend/COMMAND_CENTRE.md](frontend/COMMAND_CENTRE.md).
+Security routes (`/auth/login`, `/auth/logout`, `/auth/session`, `/auth/password`, `/auth/mfa/*`, `/admin/users…`,
+`/security/rbac`, `/security/posture`, `/security/privacy`, `/security/maintenance`) are documented in
+[security/ACCESS_CONTROL.md](security/ACCESS_CONTROL.md) and [security/SECURITY_ARCHITECTURE.md](security/SECURITY_ARCHITECTURE.md); mount them with `create_app(..., security=…)`.
 AI Investigation Assistant routes (`/cases/{case}/assistant`, conversations, messages and their server-sent-events
 stream, stateless queries, citations, proposed actions, `/assistant/providers`) are documented in
 [architecture/AI_INVESTIGATION_ASSISTANT.md](architecture/AI_INVESTIGATION_ASSISTANT.md); mount them with `create_app(..., assistant=…)`.

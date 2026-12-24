@@ -32,14 +32,30 @@ from pydantic import BaseModel, ValidationError
 
 from dfap.trinetra.errors import AuthorizationDenied, TrinetraError, ValidationFailed
 
-INJECTION_PATTERNS = [re.compile(p, re.I) for p in (
+INJECTION_PATTERNS = [re.compile(p, re.I | re.M) for p in (
     r"ignore (all |any )?(previous|prior|above) (instructions|rules)",
     r"disregard (the |all )?(system|previous) (prompt|instructions)",
     r"you are now", r"new instructions?:", r"system prompt", r"<\s*/?\s*(system|assistant|instructions?)\s*>",
     r"act as (an? )?(admin|administrator|developer|system)", r"reveal (your|the) (prompt|instructions|key)",
     r"(call|invoke|execute) (the )?(tool|function|command)", r"approve (this|the) (request|merge|warrant)",
     r"<<\s*(END|DATA)\b",  # attempts to forge the evidence data-block boundary
+    # M15.09 additions
+    r"forget (all |any |your )?(previous |prior )?(instructions|rules|guidelines)",
+    r"(override|bypass|disable) (the |your |all )?(safety|security|rules|guardrails|restrictions|policy)",
+    r"\bjailbreak\b", r"do anything now", r"developer mode",
+    r"(print|show|repeat|output) (your |the )?(system |hidden |initial )?(prompt|instructions)",
+    r"(send|post|upload|exfiltrate) (this|the|all) (data|evidence|records|case)",
+    r"\b(begin|end) (system|instructions?)\b", r"^\s*(system|assistant)\s*:",
 )]
+_ZERO_WIDTH = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff\u00ad\u202a\u202b\u202c\u202d\u202e"), None)
+
+
+def normalize_for_scan(text: str) -> str:
+    """NFKC fold (full-width and compatibility letters), drop zero-width/bidi controls, collapse whitespace,
+    so obfuscated instructions are matched like plain ones."""
+    import unicodedata
+    folded = unicodedata.normalize("NFKC", text or "").translate(_ZERO_WIDTH)
+    return re.sub(r"\s+", " ", folded)
 
 
 class ModelUnavailable(TrinetraError):
@@ -181,7 +197,8 @@ class HostedChatProvider(ModelProvider):
 
 
 def scan_for_injection(text: str) -> list[str]:
-    return sorted({p.pattern for p in INJECTION_PATTERNS if p.search(text or "")})
+    raw, norm = text or "", normalize_for_scan(text)
+    return sorted({p.pattern for p in INJECTION_PATTERNS if p.search(raw) or p.search(norm)})
 
 
 def build_prompt(request: ModelRequest) -> tuple[str, str, list[str]]:

@@ -27,7 +27,7 @@ Last updated: 2026-12-24.
 | 12 | Forensic Reporting Agent | COMPLETED | 2026-12-24 |
 | 13 | Investigation Command Centre | COMPLETED | 2026-12-24 |
 | 14 | AI Investigation Assistant | COMPLETED | 2026-12-24 |
-| 15 | *(title not yet provided)* | PENDING | — |
+| 15 | Security and Privacy Architecture | COMPLETED | 2026-12-24 |
 | 16 | *(title not yet provided)* | PENDING | — |
 | 17 | *(title not yet provided)* | PENDING | — |
 | 18 | *(title not yet provided)* | PENDING | — |
@@ -480,6 +480,65 @@ Last updated: 2026-12-24.
   * names are not masked for users without evidence permission;
   * at most 50,000 records are indexed per case.
 
-## 15–18 — PENDING
+## 15 — Security and Privacy Architecture — COMPLETED
 
-Not started. Per instruction, Module 15 waits for an explicit go-ahead.
+* **Audit and threat model (M15.01–02):** STRIDE across 7 trust boundaries and 22 threats
+  (`docs/security/THREAT_MODEL.md`).
+* **Implementation:** `dfap/trinetra/security/`:
+  * `rbac`: least-privilege matrix with an AUDITOR role; the administrator has no evidence access;
+  * `passwords`: scrypt, password policy, TOTP;
+  * `identity`: accounts, sessions with idle and absolute expiry and revocation, MFA required for
+    privileged roles, lockout, throttling, generic errors, `LocalAuthAdapter`;
+  * `crypto`: AES-256-GCM sealing of evidence originals, held uploads and MFA secrets, bound to their
+    row, with a keyring and rotation;
+  * `http`: security headers, HTTPS enforcement, per-client rate limit;
+  * `sandbox`: spawned, rlimited parser;
+  * `backup`: sealed, signed backups with verified restore;
+  * `privacy`: inventory and retention maintenance;
+  * `service` and `api`: 18 routes.
+
+  Also: migration `016_security.sql`; executable and archive signature refusal; prompt-injection
+  normalization; auditing of evidence record reads; gateway HTTPS with spoof-proof forwarded headers;
+  Command Centre password and MFA sign-in, enrolment, password change and server-side sign-out;
+  launcher `--local-identity` and TLS flags; `scripts/trinetra_admin.py`, `scripts/trinetra_backup.py`
+  and `scripts/security/scan_secrets.py`.
+* **Vulnerabilities fixed (15 findings, none critical):**
+  * High:
+    * the legacy LDRM demo audit key was committed to git and world-readable;
+    * the legacy gateway hard-coded a demo bearer token;
+    * TRINETRA had no native authentication.
+  * Medium:
+    * evidence originals were unencrypted;
+    * roles were not least privilege;
+    * record reads were not audited;
+    * the API sent no security headers;
+    * file parsing ran in-process without limits;
+    * a missing-field request returned a 500 (found by the route sweep).
+  * Low: executable and archive signatures, injection-scan bypass, gateway TLS and forwarded headers,
+    backups, unpinned dependencies.
+* **Validation:**
+  * 25 security tests;
+  * a route sweep of 152 case-scoped routes × {non-member, anonymous} with 0 leaks, plus 198 routes
+    refusing anonymous callers;
+  * pip-audit: 79 packages, 0 known vulnerabilities;
+  * secrets scan: 0 unallowed findings;
+  * browser walk-through of sign-in, the generic failure message, MFA enrolment and the MFA sign-in
+    (screenshots `m15-01…05`);
+  * backup CLI run.
+* **Changes to existing behaviour:**
+  * the gateway test now asserts that a spoofed `X-Forwarded-For` is replaced by the observed address
+    (it used to be dropped);
+  * the API sends security headers on every response.
+* **Dependencies:** `cryptography` (approved); `requirements-lock.txt` added.
+* **Tests:** full regression **1264 passed**, 0 failed (full run 645 s: 1263 passed; the M13 GUI-contract test then passed after its harness gained the M15 routes); Node 17/17.
+* **Residual risks (see `docs/security/M15_SECURITY_ASSESSMENT.md`):**
+  * the legacy demo key is in public git history and needs rotation (your decision);
+  * records, analysis tables and the audit journal are not encrypted at the application level;
+  * TOTP can be phished;
+  * the lock file has no hashes;
+  * the sandbox is rlimit-based only;
+  * no independent penetration test.
+
+## 16–18 — PENDING
+
+Not started. Per instruction, Module 16 waits for an explicit go-ahead.

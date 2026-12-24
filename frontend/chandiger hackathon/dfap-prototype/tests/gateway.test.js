@@ -81,7 +81,11 @@ test('proxies the API: forwards the bearer token, drops cookies, filters respons
         assert.equal(r.status, 200); assert.deepEqual(JSON.parse(r.body), { ok: true });
         const up = g.seen[0];
         assert.equal(up.url, '/api/trinetra/v1/me?x=1'); assert.equal(up.headers.authorization, 'Bearer abc');
-        assert.equal(up.headers.cookie, undefined); assert.equal(up.headers['x-forwarded-for'], undefined);
+        assert.equal(up.headers.cookie, undefined);
+        // M15: the client-supplied X-Forwarded-For is replaced by the address the gateway observed (no spoofing)
+        assert.notEqual(up.headers['x-forwarded-for'], '1.2.3.4');
+        assert.match(up.headers['x-forwarded-for'], /^(::ffff:)?127\.0\.0\.1$|^::1$/);
+        assert.equal(up.headers['x-forwarded-proto'], 'http');
         assert.equal(r.headers['set-cookie'], undefined); assert.equal(r.headers['x-internal'], undefined);
         assert.equal(r.headers['x-trinetra-redaction'], 'FULL'); assert.equal(r.headers['cache-control'], 'no-store');
         const p = await get(g.port, '/api/trinetra/v1/cases', { 'Content-Type': 'application/json' }, 'POST', '{"title":"x"}');

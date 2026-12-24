@@ -55,8 +55,10 @@ class World:
         self.cmd = CommandCentreService(self.engine, cases=self.cases, orchestration=self.orc, admission=self.admission)
         from dfap.trinetra.assistant import AssistantService   # Module 14 chat panel routes
         self.assistant = AssistantService(self.engine, self.orc, resolution=er, settings=self.settings)
+        from dfap.trinetra.security.service import SecurityService   # Module 15 sign-in routes used by the GUI
+        self.security = SecurityService(self.engine, orchestration=self.orc, assistant=self.assistant)
         self.app = create_app(engine=self.engine, fusion=fusion, resolution=er, orchestration=self.orc, command=self.cmd,
-                              assistant=self.assistant)
+                              assistant=self.assistant, security=self.security)
         self.client = TestClient(self.app)
 
     def user(self, token):

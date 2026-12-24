@@ -35,12 +35,26 @@ def sha256_file(path, chunk: int = CHUNK) -> tuple[str, int]:
         return sha256_stream(handle, chunk)
 
 
-def sha256_stored_original(connection, evidence_id: str, chunk: int = CHUNK) -> tuple[str, int]:
-    row = connection.execute("SELECT rowid FROM trinetra_evidence WHERE evidence_id=?", (evidence_id,)).fetchone()
+def sha256_stored_original(connection, evidence_id: str, chunk: int = CHUNK, cipher=None) -> tuple[str, int]:
+    row = connection.execute("SELECT rowid, case_id, source_sha256 FROM trinetra_evidence WHERE evidence_id=?",
+                             (evidence_id,)).fetchone()
     if row is None:
         raise KeyError(evidence_id)
     with connection.blobopen("trinetra_evidence", "raw", row[0], readonly=True) as blob:
-        return sha256_stream(blob, chunk)
+        head = blob.read(7)
+        if head != b"TRNENC1":   # plaintext original: stream it
+            blob.seek(0)
+            return sha256_stream(blob, chunk)
+        blob.seek(0)
+        sealed = blob.read()
+    # M15: sealed original - authenticated decryption (bound to case, evidence id and recorded digest), then hash
+    from dfap.trinetra.errors import EvidenceIntegrityError
+    from dfap.trinetra.security.crypto import evidence_aad, open_blob
+    try:
+        raw = open_blob(cipher, sealed, evidence_aad(row[1], evidence_id, row[2]))
+    except EvidenceIntegrityError:
+        return "SEALED_ORIGINAL_FAILED_AUTHENTICATION", -1
+    return hashlib.sha256(raw).hexdigest(), len(raw)
 
 
 def verify_evidence(repository, case_id: str, evidence_id: str) -> dict:
@@ -50,7 +64,8 @@ def verify_evidence(repository, case_id: str, evidence_id: str) -> dict:
                          "trinetra_evidence WHERE evidence_id=? AND case_id=?", (evidence_id, case_id)).fetchone()
         if row is None:
             raise KeyError(evidence_id)
-        actual, size = sha256_stored_original(db, evidence_id)
+        from dfap.trinetra.security.crypto import cipher_for
+        actual, size = sha256_stored_original(db, evidence_id, cipher=cipher_for(repository))
         records = db.execute("SELECT record_id, row_sha256, record FROM trinetra_records WHERE case_id=? AND "
                              "evidence_id=? ORDER BY record_index", (case_id, evidence_id)).fetchall()
         job = db.execute("SELECT job_id, report FROM trinetra_ingestion_jobs WHERE evidence_id=? AND status LIKE "

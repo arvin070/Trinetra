@@ -201,3 +201,6 @@ dialog { overflow-x: hidden; }
 .chat-form textarea { width: 100%; resize: vertical; }
 .disclaimer { font-size: 0.8rem; }
 @media (max-width: 1100px) { .chat-grid { grid-template-columns: minmax(0, 1fr); } .chat-preview { position: static; } }
+.linkish { background: none; border: none; padding: 0; color: var(--c-accent-strong); text-decoration: underline; cursor: pointer; }
+.mono { font-family: var(--font-mono, monospace); }
+.wrap { overflow-wrap: anywhere; word-break: break-all; }

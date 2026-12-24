@@ -40,9 +40,17 @@ async def _read_body(request: Request, limit: int) -> bytes:
 def create_app(service: CaseIngestionService | None = None, *, engine=None, fusion=None,
                resolution=None, orchestration=None, rate_per_minute: int | None = None, graph=None,
                behaviour=None, anomaly=None, timeline=None, ldra=None, verification=None,
-               reporting=None, command=None, assistant=None) -> FastAPI:
+               reporting=None, command=None, assistant=None, security=None) -> FastAPI:
     app = FastAPI(title=PRODUCT_NAME, version=__version__)
     install_exception_handlers(app)
+    # M15: security headers on every response; HTTPS enforcement and the per-client limit when configured
+    from dfap.trinetra.security import http as security_http
+    _settings = getattr(security, "settings", None) or getattr(engine, "settings", None)
+    _client_limiter = None
+    if security is not None:
+        from dfap.trinetra.orchestration.api import RateLimiter
+        _client_limiter = RateLimiter(_settings.client_rate_per_minute)
+    security_http.install(app, _settings, client_limiter=_client_limiter)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
@@ -104,6 +112,12 @@ def create_app(service: CaseIngestionService | None = None, *, engine=None, fusi
         from dfap.trinetra.orchestration.api import RateLimiter
         mount_command(app, command, token=_token, json_body=_json_body, read_body=_read_body,
                       limiter=RateLimiter(rate_per_minute or 600))
+    if security is not None:   # Security and privacy (Module 15)
+        from dfap.trinetra.orchestration.api import RateLimiter
+        from dfap.trinetra.security.api import mount_security
+        mount_security(app, security, token=_token, json_body=_json_body,
+                       limiter=RateLimiter(rate_per_minute or 600),
+                       login_limiter=RateLimiter(security.settings.login_rate_per_minute))
     if assistant is not None:   # AI Investigation Assistant (Module 14)
         from dfap.trinetra.assistant.api import mount_assistant
         from dfap.trinetra.orchestration.api import RateLimiter
@@ -297,8 +311,10 @@ def _mount_resolution(app, resolution):
                    "supporting_evidence", "gap"}
         if set(body) - allowed:
             raise ValidationFailed(f"Unexpected fields: {sorted(set(body) - allowed)}")
-        return await run_in_threadpool(resolution.review, credential=_cred(authorization), case_id=case_id,
-                                       **{k: body.get(k) for k in allowed if k in body})
+        kwargs = {k: body.get(k) for k in allowed if k in body}
+        kwargs.setdefault("action", None)   # M15: missing fields are a 422 from the service, not a server error
+        kwargs.setdefault("reason", None)
+        return await run_in_threadpool(resolution.review, credential=_cred(authorization), case_id=case_id, **kwargs)
 
     @app.get(f"{API}/cases/{{case_id}}/entities", tags=["entity-resolution"])
     async def entities(case_id: str, response: Response, entity_type: str | None = None, status: str | None = None,

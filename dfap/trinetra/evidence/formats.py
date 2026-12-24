@@ -49,12 +49,28 @@ def detect_format(source_name: str, raw: bytes) -> str:
     fmt = EXTENSIONS.get(ext)
     if fmt is None:
         raise InvalidSource(f"Unsupported evidence format '.{ext}'")
+    if _dangerous(raw):   # M15.08: executables, scripts and other archives are never evidence sources here
+        raise InvalidSource("Executable, script or archive content is not accepted as an evidence source")
     is_zip = raw[:4] == b"PK\x03\x04"
     if fmt == "XLSX" and not is_zip:
         raise InvalidSource("File named .xlsx is not an Office Open XML workbook")
     if fmt != "XLSX" and (is_zip or raw[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" or raw[:5] == b"%PDF-"):
         raise InvalidSource("Binary container content does not match the declared text format")
     return fmt
+
+
+_SIGNATURES = (b"\x7fELF", b"\x1f\x8b", b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07", b"\xca\xfe\xba\xbe",
+               b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe", b"BZh", b"\xfd7zXZ\x00",
+               b"\x28\xb5\x2f\xfd", b"\x00asm")
+
+
+def _dangerous(raw: bytes) -> bool:
+    head = bytes(raw[:1024])
+    if head.startswith(_SIGNATURES) or head.startswith(b"#!"):
+        return True
+    if head.startswith(b"MZ") and b"PE\x00\x00" in head:   # Windows PE executable
+        return True
+    return len(raw) > 262 and bytes(raw[257:262]) == b"ustar"   # tar archive
 
 
 def _text(raw: bytes) -> str:

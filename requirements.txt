@@ -12,6 +12,7 @@ python-dateutil>=2.9
 fastapi>=0.165
 pydantic>=2.14
 uvicorn>=0.55
+cryptography>=44  # M15: AES-256-GCM for evidence files and backups at rest
 httpx>=0.29
 stumpy>=1.14
 shap>=0.54
