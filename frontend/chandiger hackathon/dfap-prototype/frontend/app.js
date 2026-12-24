@@ -1,5 +1,5 @@
-// DFAP Investigation Workspace — Enterprise Frontend Controller
-// Connects to real DFAP backend (M1-M14, LDRM, GraphML, Copilot)
+// TRINETRA Investigation Workspace (formerly DFAP) — Enterprise Frontend Controller
+// Connects to the TRINETRA / DFAP backend (M1-M14, LDRM, GraphML, Copilot)
 
 const API_BASE = window.location.origin.includes('http') ? window.location.origin : 'http://127.0.0.1:8000';
 
@@ -255,7 +255,7 @@ function loadModule(target) {
         health: { title: 'System Diagnostics & Health Matrix', desc: 'Live operational telemetry for M1-M14 modules, Ollama LLM, and LDRM gateway.' }
     };
 
-    const meta = moduleMeta[target] || { title: target.toUpperCase(), desc: 'DFAP Enterprise System Module' };
+    const meta = moduleMeta[target] || { title: target.toUpperCase(), desc: 'TRINETRA Enterprise System Module' };
     if (titleEl) titleEl.textContent = meta.title;
     if (descEl) descEl.textContent = meta.desc;
 
@@ -1396,7 +1396,7 @@ async function renderConflicts(container, actionsEl) {
 
                 <div style="background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 8px; padding: 18px;">
                     <h4 style="margin-top: 0; color: var(--orange);">Statutory Safeguards Enforcement</h4>
-                    <p class="grey-text text-sm">Under DFAP §14.2 evidentiary rules, the AI engine is mathematically prohibited from resolving physical contradictions autonomously.</p>
+                    <p class="grey-text text-sm">Under TRINETRA §14.2 evidentiary rules, the AI engine is mathematically prohibited from resolving physical contradictions autonomously.</p>
                     <div style="margin-top: 16px;">
                         <button class="btn-primary" style="background: #10b981; border-color: #10b981;" onclick="showToast('Human supervisor note logged.', 'success')">Log Human Supervisory Resolution</button>
                     </div>
@@ -2217,7 +2217,7 @@ async function renderHealth(container, actionsEl) {
             <div style="background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 8px; padding: 18px; margin-bottom: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                        <h3 style="margin: 0; color: var(--cyan);">DFAP Operational Telemetry Matrix</h3>
+                        <h3 style="margin: 0; color: var(--cyan);">TRINETRA Operational Telemetry Matrix</h3>
                         <p class="grey-text text-sm" style="margin: 4px 0 0 0;">Continuous diagnostic health checks across all M1-M14 modules and runtime gateways.</p>
                     </div>
                     <span class="badge ${data.overall_status === 'HEALTHY' ? 'success' : 'warning'}" style="padding: 6px 12px; font-size: 12px;">

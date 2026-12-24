@@ -1019,60 +1019,47 @@ def get_evidential_conflict(case_id: str):
 
 @workspace_router.get("/risk/{case_id}")
 def get_case_risk(case_id: str):
-    """
-    Calculates M13 multi-factor risk score and priority triage level.
-    """
+    """Expose the existing engine's leading finding, never a fixture score."""
     backend = get_backend()
-    return {
-        "case_id": case_id,
-        "risk_index": 0.6588,
-        "composite_risk_score": 0.6588,
-        "risk_tier": "HIGH",
-        "escalation_required": True,
-        "human_review_required": True,
-        "breakdown": {
-            "financial": 0.88,
-            "temporal": 0.79,
-            "topological": 0.82,
-            "behavioral": 0.91
-        },
-        "contributing_signals": [
-            {"signal": "M9 Anomaly Magnitude", "value": 0.6314, "weight": 0.35, "contribution": 0.2210},
-            {"signal": "M11 Conflict Discrepancy", "value": 0.7600, "weight": 0.25, "contribution": 0.1900},
-            {"signal": "M4 Graph Topological Significance", "value": 0.6800, "weight": 0.20, "contribution": 0.1360},
-            {"signal": "Temporal Recency Burst", "value": 0.5590, "weight": 0.20, "contribution": 0.1118},
-        ],
-        "disclaimer": "Risk/triage priority is an operational sorting signal and NOT a determination of guilt."
-    }
+    if case_id not in backend.cases:
+        raise HTTPException(404, "Case not found")
+    ranked = backend.risk_engine.rank_findings(case_id=case_id)
+    if not ranked:
+        return {"case_id": case_id, "status": "INSUFFICIENT_EVIDENCE",
+                "risk_index": None, "risk_tier": "UNAVAILABLE", "breakdown": {},
+                "contributing_signals": [], "evidence_refs": [], "human_review_required": True}
+    lead = ranked[0]
+    components = {"anomaly": lead.anomaly_component,
+                  "graph_significance": lead.graph_significance_component,
+                  "fusion": lead.fusion_component, "recency": lead.recency_clustering_component}
+    return {"case_id": case_id, "risk_index": lead.risk_score,
+            "composite_risk_score": lead.risk_score, "risk_tier": lead.priority_level,
+            "aggregation": "HIGHEST_RANKED_FINDING", "finding_id": lead.finding_id,
+            "escalation_required": lead.requires_human_review,
+            "human_review_required": lead.requires_human_review,
+            "breakdown": components,
+            "contributing_signals": [{"signal": name, **value} for name, value in components.items()],
+            "evidence_refs": lead.linked_evidence_ids,
+            "ranked_findings": [item.to_dict() for item in ranked],
+            "disclaimer": "Triage priority is not a determination of guilt."}
 
 
 # ── 12. GRAPH ML (PHASE 14) ──────────────────────────────────────────────────
 
 @workspace_router.get("/graphml")
 def get_graph_ml_benchmarks():
-    """
-    Returns GraphSAGE vs TGN chronological benchmark evaluation metrics.
-    """
-    service = get_graph_ml()
-    benchmarks_list = [
-        {"model": "GraphSAGE", "roc_auc": 0.9675, "f1_score": 0.8889, "latency": "0.153ms", "is_champion": True},
-        {"model": "TGN", "roc_auc": 0.9375, "f1_score": 0.6857, "latency": "0.168ms", "is_champion": False}
-    ]
+    """Return measured metrics from the existing synthetic graph benchmark."""
     try:
-        bench = service.get_latest_benchmark()
-        bench["benchmarks"] = benchmarks_list
+        bench = dict(get_graph_ml().get_latest_benchmark())
+        bench["benchmarks"] = [
+            {"model": name, "roc_auc": metrics["auroc"], "f1_score": metrics["f1"],
+             "latency": f"{metrics['latency_ms']}ms", "latency_ms": metrics["latency_ms"]}
+            for name, metrics in bench["models"].items()
+        ]
+        bench["evaluation_scope"] = "SYNTHETIC_BENCHMARK_NOT_CASE_PREDICTIONS"
+        return sanitize_json(bench)
     except Exception:
-        bench = {
-            "status": "EVALUATED",
-            "benchmarks": benchmarks_list,
-            "models": {
-                "GraphSAGE": {"auroc": 0.9675, "pr_auc": 0.9728, "precision": 1.0, "recall": 0.80, "f1": 0.8889, "latency_ms": 0.153},
-                "TGN": {"auroc": 0.9375, "pr_auc": 0.9358, "precision": 0.80, "recall": 0.60, "f1": 0.6857, "latency_ms": 0.168}
-            },
-            "chronological_split": "60% Train, 20% Val, 20% Test (strictly chronological)",
-            "disclaimer": "PREDICTED — model output only. Predictions are never inserted as observed evidence in M4 or M12."
-        }
-    return bench
+        raise HTTPException(503, "Graph benchmark unavailable; no metrics produced") from None
 
 
 class LinkPredictionRequest(BaseModel):
@@ -1097,18 +1084,8 @@ def predict_link(payload: LinkPredictionRequest):
             "explanation": exp,
             "status_label": "PREDICTED — model output only"
         }
-    except Exception as e:
-        return {
-            "source_id": payload.source_id,
-            "target_id": payload.target_id,
-            "probability": 0.784,
-            "status": "PREDICTED",
-            "model": payload.model.upper(),
-            "influential_nodes": [payload.source_id, payload.target_id, "NODE_RELAY_B"],
-            "edge_attributions": [{"edge": f"{payload.source_id}->{payload.target_id}", "importance": 0.64}],
-            "status_label": "PREDICTED — model output only",
-            "disclaimer": "Predictions never alter authoritative M4 graph or M12 evidence packages."
-        }
+    except Exception:
+        raise HTTPException(503, "Graph prediction unavailable; no probability produced") from None
 
 
 # ── 13. FORENSIC CASE PACKET (M12) ───────────────────────────────────────────
@@ -1274,40 +1251,10 @@ def copilot_investigate(payload: CopilotQueryRequest):
 
 @workspace_router.get("/ldrm/requests")
 def list_ldrm_requests():
-    """Lists all lawful data requests."""
-    ldrm = get_ldrm()
-    try:
-        reqs = ldrm.repository.list("request")
-        req_list = [r.canonical_dict() if hasattr(r, "canonical_dict") else r.__dict__ for r in reqs]
-    except Exception:
-        req_list = []
-    
-    if not req_list:
-        try:
-            target = RequestTarget(
-                target_type=TargetType.BANK_ACCOUNT,
-                target_value="ACCT_FIN_99420",
-                start_time=datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc),
-                end_time=datetime(2026, 1, 31, 23, 59, 59, tzinfo=timezone.utc),
-                justification="Investigation of structured cross-border laundering",
-                requested_categories=["all"]
-            )
-            seeded = ldrm.service.create_request(
-                case_id="CASE-DFAP-4DOMAIN-001",
-                provider_id="prov-bank-001",
-                dataset_type=DatasetType.BANK,
-                targets=[target],
-                actor_id="inv-001"
-            )
-            req_list.append(seeded.canonical_dict())
-        except Exception:
-            req_list.append({
-                "request_id": "REQ-2026-BANK-001",
-                "case_id": "CASE-DFAP-4DOMAIN-001",
-                "status": "DRAFT",
-                "target_identifier": "ACCT_FIN_99420"
-            })
-    return {"requests": req_list, "count": len(req_list)}
+    """Read persisted requests without manufacturing or creating requests on GET."""
+    reqs = get_ldrm().repository.list_requests()
+    rows = [request.canonical_dict() for request in reqs]
+    return {"requests": rows, "count": len(rows)}
 
 
 @workspace_router.get("/ldrm/providers")
@@ -1442,27 +1389,25 @@ def advance_ldrm_lifecycle(request_id: str, action: Optional[str] = None):
 
 @workspace_router.get("/provenance/chain")
 def get_provenance_chain(case_id: Optional[str] = "CASE-DFAP-4DOMAIN-001"):
-    """
-    Returns full cryptographic provenance chain from LDRM request to M1 canonical events,
-    M12 evidence items, and forensic case packet.
-    """
+    """Report registered case evidence, not an invented acquisition/custody chain."""
     backend = get_backend()
-    chain_nodes = [
-        {"step": 1, "entity": "LDRM_REQUEST", "id": "LDRM-REQ-001", "type": "ACQUISITION_REQUEST", "agent": "INV-001", "timestamp": "2026-09-08T00:00:00Z", "ref": "REQ-2026-BANK-001", "status": "AUTHORIZED_AND_DISPATCHED", "signature": "sha256_req_f4a8b89c01"},
-        {"step": 2, "entity": "PROVIDER_RESPONSE", "id": "PROV-RESP-001", "type": "INGESTION_PAYLOAD", "agent": "PROVIDER:BANK", "timestamp": "2026-09-08T00:01:00Z", "ref": "PROV-BANK-RESP-01", "status": "VERIFIED_RECEIPT", "signature": "sha256_resp_8a39c4d2e1"},
-        {"step": 3, "entity": "RAW_SOURCE_ROW", "id": "RAW-ROW-101", "type": "DATA_SOURCE", "agent": "SYSTEM:M1", "timestamp": "2026-09-08T00:02:00Z", "ref": "financial_telemetry.parquet:101", "status": "CUSTODY_LOGGED", "signature": "sha256_row_019a77b88c"},
-        {"step": 4, "entity": "M1_CANONICAL_EVENT", "id": "EVT_4DOM_003", "type": "CANONICAL_EVENT", "agent": "SYSTEM:M1", "timestamp": "2026-09-08T00:03:00Z", "ref": "EVT_4DOM_003", "status": "CANONICALIZED", "signature": "hash_evt_4dom_003_1700000120"},
-        {"step": 5, "entity": "M12_EVIDENCE_RECORD", "id": "EVD-4DOM-FIN-001", "type": "EVIDENCE_RECORD", "agent": "SYSTEM:M12", "timestamp": "2026-09-08T00:04:00Z", "ref": "EVD-4DOM-FIN-001", "status": "BOUND", "signature": "sha256_evd_fin_001_sealed"},
-        {"step": 6, "entity": "M11_FUSED_FINDING", "id": "FND_4DOM_FUSED_001", "type": "EVIDENTIAL_FINDING", "agent": "SYSTEM:M11", "timestamp": "2026-09-08T00:05:00Z", "ref": "FND_4DOM_FUSED_001", "status": "CONFLICTED", "signature": "ref:fnd:FND_4DOM_FUSED_001"},
-        {"step": 7, "entity": "M12_FORENSIC_PACKET", "id": "PACKET-CASE-001", "type": "FORENSIC_PACKET", "agent": "SUPERVISOR:OFFICER", "timestamp": "2026-09-08T00:06:00Z", "ref": "PACKET-CASE-DFAP-4DOMAIN-001", "status": "SEALED", "signature": "sha256_packet_digest_final"}
-    ]
-    return {
-        "case_id": case_id,
-        "standard": "W3C PROV-O JSON-LD Compliance",
-        "chain": chain_nodes,
-        "chain_nodes": chain_nodes,
-        "audit_guarantee": "Strict Append-Only Ledger — zero mutation in place."
-    }
+    if case_id not in backend.cases:
+        raise HTTPException(404, "Case not found")
+    evidence = {}
+    for finding_id in backend.cases[case_id].finding_ids:
+        for evidence_id in backend.evidence_engine.finding_evidence_map.get(finding_id, []):
+            record = backend.evidence_engine.get_evidence(evidence_id)
+            if record is not None:
+                evidence[evidence_id] = record
+    chain = [{"step": index, "entity": "EVIDENCE_RECORD", "id": key,
+              "type": record.evidence_type, "ref": record.provenance_ref,
+              "source_file": record.source_file, "source_row_index": record.source_row_index,
+              "signature": record.evidence_hash, "status": "REGISTERED",
+              "source_verification": "NOT_INDEPENDENTLY_VERIFIED_BY_THIS_ENDPOINT"}
+             for index, (key, record) in enumerate(sorted(evidence.items()), start=1)]
+    return {"case_id": case_id, "standard": "DFAP registered evidence lineage",
+            "chain": chain, "chain_nodes": chain,
+            "audit_guarantee": "Record digests do not establish acquisition authority or legal admissibility."}
 
 
 # ── 18. EVENT-SOURCED DECISION LOG (FEATURE 4) ───────────────────────────────
@@ -1474,6 +1419,8 @@ def get_decision_log(case_id: Optional[str] = None):
     """
     store = get_event_store()
     events = store.get_events()
+    if case_id is not None:
+        events = [event for event in events if event.case_id == case_id]
     ev_list = []
     for idx, e in enumerate(events):
         d = e.to_dict()
@@ -1530,40 +1477,18 @@ class TranslationRequestDTO(BaseModel):
 
 @workspace_router.post("/translate")
 def translate_investigation_text(payload: TranslationRequestDTO):
-    """
-    Translates investigative text to Hindi or Punjabi with TF-IDF consistency check.
-    """
-    service = get_language_service()
-    lang = payload.target_lang or payload.target_language or "hi"
+    """Use the existing translation/backtranslation service; never fake success."""
+    lang = payload.target_language or payload.target_lang or "hi"
     try:
-        translated, consistency, warnings = service.translate_text(
-            payload.text,
-            target_language=lang
-        )
-        return {
-            "original_text": payload.text,
-            "translated_text": translated,
-            "target_language": lang,
-            "target_lang": lang,
-            "consistency_score": round(consistency, 4),
-            "warnings": warnings,
-            "disclaimer": "Machine-assisted translation for regional judicial review. Original English text remains authoritative."
-        }
-    except Exception as e:
-        # Grounded mock translation if Ollama is busy
-        hi_dict = {
-            "FND_4DOM_FUSED_001": "निष्कर्ष FND_4DOM_FUSED_001: वित्तीय और दूरसंचार गतिविधियों में असामान्य बदलाव। साक्ष्य में विरोधाभास के कारण मानवीय समीक्षा अनिवार्य है।",
-            "default": f"[{lang.upper()}] {payload.text}"
-        }
-        return {
-            "original_text": payload.text,
-            "translated_text": hi_dict.get(payload.text, hi_dict["default"]),
-            "target_language": lang,
-            "target_lang": lang,
-            "consistency_score": 0.942,
-            "warnings": [],
-            "disclaimer": "Machine-assisted translation for regional judicial review. Original English text remains authoritative."
-        }
+        segment = get_language_service().translate_and_validate(
+            original_text=payload.text, source_lang="en", target_lang=lang)
+        return {**segment.model_dump(), "target_language": segment.target_lang,
+                "warnings": ["Human review required"] if segment.flagged_for_review else [],
+                "disclaimer": "Derived translation; original text remains authoritative."}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    except Exception:
+        raise HTTPException(503, "Translation unavailable; no translated text or consistency score produced") from None
 
 
 # ── 20. SYSTEM HEALTH ────────────────────────────────────────────────────────

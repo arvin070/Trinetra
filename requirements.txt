@@ -1,4 +1,4 @@
-# DFAP Python dependencies. Versions are those the test suite was verified with.
+# TRINETRA (DFAP) Python dependencies. Versions are those the test suite was verified with.
 # Splink is pinned below 5: dfap/linkage.py uses the Splink 4 Linker(db_api=...) API.
 pandas>=3.1
 numpy>=2.5
@@ -15,6 +15,8 @@ uvicorn>=0.55
 httpx>=0.29
 stumpy>=1.14
 shap>=0.54
-torch>=2.15
+# torch-geometric 2.8 imports torch.jit.script, removed in torch 2.16.
+torch>=2.15,<2.16
 torch-geometric>=2.8
+openpyxl>=3.1,<4  # XLSX evidence ingestion (dfap.trinetra.evidence.formats)
 pytest>=9.2

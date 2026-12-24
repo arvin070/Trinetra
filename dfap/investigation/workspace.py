@@ -291,7 +291,9 @@ class InvestigationWorkspaceBackend:
                 raw_id = str(r.get("raw_identifier", "")).strip()
                 canon = str(r.get("canonical_entity_id", "")).strip()
                 if raw_id and canon:
-                    self._entity_alias_to_canonical[raw_id] = canon
+                    from dfap.schemas import resolved_identifiers
+                    for alias in resolved_identifiers(r):
+                        self._entity_alias_to_canonical[alias] = canon
                     self._entity_alias_to_canonical[canon] = canon
         if not self.bridge_df.empty:
             for _, r in self.bridge_df.iterrows():

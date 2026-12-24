@@ -1,0 +1,28 @@
+{
+  "benchmark": "TRINETRA M01 admission, parser, persistence, and audit",
+  "python": "3.13.18",
+  "platform": "Linux",
+  "versions": {
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "pydantic": "2.14.4"
+  },
+  "sample_count_per_size": 1,
+  "measurements": [
+    {
+      "rows": 1000,
+      "source_bytes": 37918,
+      "seconds": 0.33828398500190815,
+      "rows_per_second": 2956.0961923584982,
+      "process_peak_rss_kib": 130092
+    },
+    {
+      "rows": 10000,
+      "source_bytes": 388918,
+      "seconds": 3.334161077000317,
+      "rows_per_second": 2999.255215646874,
+      "process_peak_rss_kib": 167664
+    }
+  ],
+  "limitations": "CPU-only execution host; not an RTX 3050 benchmark. RSS is cumulative process peak including imports. No concurrency or durability-under-power-loss measurement."
+}

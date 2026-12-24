@@ -162,7 +162,7 @@ def test_m14_copilot_motif_grounded_queries():
     # Q1: Recurring patterns
     res1 = copilot.ask("What recurring patterns were discovered?", case_id=DEMO_CASE_ID)
     assert res1["status"] == "GROUNDED"
-    assert "DFAP discovered a recurring temporal subsequence" in res1["answer"]
+    assert "TRINETRA discovered a recurring temporal subsequence" in res1["answer"]
     assert "predefined motif catalog" in res1["answer"]
     assert "discovered_motifs" in res1
 

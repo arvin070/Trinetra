@@ -1,0 +1,399 @@
+{
+  "calibration": {
+    "calibrator": {
+      "brier_calibrated": 0.0548,
+      "brier_uncalibrated": 0.0546,
+      "calibration_id": null,
+      "ece_calibrated": 0.0536,
+      "ece_uncalibrated": 0.0541,
+      "label_source": "synthetic ER benchmark seeds [3, 5, 7] (60 people)",
+      "method": "trinetra.calibration.platt.v1",
+      "metrics_in_sample": true,
+      "positives": 2893,
+      "training_pairs": 14212
+    },
+    "held_out": {
+      "brier_calibrated": 0.0549,
+      "brier_uncalibrated": 0.0546,
+      "ece_calibrated": 0.057,
+      "ece_uncalibrated": 0.0549,
+      "pairs": 9193,
+      "positives": 1841
+    },
+    "test_seeds": [
+      11,
+      13
+    ],
+    "train_seeds": [
+      3,
+      5,
+      7
+    ]
+  },
+  "dataset": "synthetic only (dfap.trinetra.resolution.benchmark); not evidence of real-world accuracy",
+  "environment": {
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-12450HX",
+    "cpus": 12,
+    "memory_available_gib_at_start": 11.7,
+    "memory_total_gib": 15.3,
+    "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+    "python": "3.13.18"
+  },
+  "evaluation": [
+    {
+      "candidate_generation_recall": 0.997,
+      "cluster_false_merge_rate": 0.0,
+      "f1": 0.6514,
+      "false_merges_by_truth_prefix": {},
+      "false_split_rate": 0.517,
+      "hard_negative_false_merges": 0,
+      "mentions": 388,
+      "outcome_confusion": {
+        "AMBIGUOUS_MATCH": {
+          "false_pairs": 116,
+          "true_pairs": 428
+        },
+        "CONFLICTING_EVIDENCE": {
+          "false_pairs": 137,
+          "true_pairs": 0
+        },
+        "HIGH_CONFIDENCE_CANDIDATE": {
+          "false_pairs": 0,
+          "true_pairs": 412
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "false_pairs": 183,
+          "true_pairs": 156
+        },
+        "REJECTED_MATCH": {
+          "false_pairs": 3646,
+          "true_pairs": 1
+        }
+      },
+      "pairwise_false_merge_rate": 0.0,
+      "peak_python_memory_bytes": 38600955,
+      "people_generated": 60,
+      "person_split_rate": 1.0,
+      "posterior_brier": 0.0506,
+      "posterior_ece": 0.0516,
+      "precision": 1.0,
+      "recall_auto_merge": 0.483,
+      "recall_including_review_queue": 0.96,
+      "records": 395,
+      "reduction_ratio": 0.93235,
+      "seconds": 2.148,
+      "seed": 7
+    },
+    {
+      "candidate_generation_recall": 0.9989,
+      "cluster_false_merge_rate": 0.0,
+      "f1": 0.6334,
+      "false_merges_by_truth_prefix": {},
+      "false_split_rate": 0.5366,
+      "hard_negative_false_merges": 0,
+      "mentions": 375,
+      "outcome_confusion": {
+        "AMBIGUOUS_MATCH": {
+          "false_pairs": 62,
+          "true_pairs": 389
+        },
+        "CONFLICTING_EVIDENCE": {
+          "false_pairs": 106,
+          "true_pairs": 1
+        },
+        "HIGH_CONFIDENCE_CANDIDATE": {
+          "false_pairs": 0,
+          "true_pairs": 386
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "false_pairs": 230,
+          "true_pairs": 153
+        },
+        "REJECTED_MATCH": {
+          "false_pairs": 3539,
+          "true_pairs": 0
+        }
+      },
+      "pairwise_false_merge_rate": 0.0,
+      "peak_python_memory_bytes": 36926726,
+      "people_generated": 60,
+      "person_split_rate": 1.0,
+      "posterior_brier": 0.0525,
+      "posterior_ece": 0.0538,
+      "precision": 1.0,
+      "recall_auto_merge": 0.4634,
+      "recall_including_review_queue": 0.9538,
+      "records": 384,
+      "reduction_ratio": 0.93061,
+      "seconds": 1.951,
+      "seed": 11
+    },
+    {
+      "candidate_generation_recall": 0.9967,
+      "cluster_false_merge_rate": 0.0,
+      "f1": 0.628,
+      "false_merges_by_truth_prefix": {},
+      "false_split_rate": 0.5422,
+      "hard_negative_false_merges": 0,
+      "mentions": 369,
+      "outcome_confusion": {
+        "AMBIGUOUS_MATCH": {
+          "false_pairs": 77,
+          "true_pairs": 355
+        },
+        "CONFLICTING_EVIDENCE": {
+          "false_pairs": 121,
+          "true_pairs": 2
+        },
+        "HIGH_CONFIDENCE_CANDIDATE": {
+          "false_pairs": 0,
+          "true_pairs": 361
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "false_pairs": 138,
+          "true_pairs": 179
+        },
+        "REJECTED_MATCH": {
+          "false_pairs": 2848,
+          "true_pairs": 0
+        }
+      },
+      "pairwise_false_merge_rate": 0.0,
+      "peak_python_memory_bytes": 35476599,
+      "people_generated": 60,
+      "person_split_rate": 1.0,
+      "posterior_brier": 0.0655,
+      "posterior_ece": 0.0657,
+      "precision": 1.0,
+      "recall_auto_merge": 0.4578,
+      "recall_including_review_queue": 0.9211,
+      "records": 386,
+      "reduction_ratio": 0.939893,
+      "seconds": 1.814,
+      "seed": 23
+    },
+    {
+      "candidate_generation_recall": 0.9951,
+      "cluster_false_merge_rate": 0.0,
+      "f1": 0.6136,
+      "false_merges_by_truth_prefix": {},
+      "false_split_rate": 0.5574,
+      "hard_negative_false_merges": 0,
+      "mentions": 928,
+      "outcome_confusion": {
+        "AMBIGUOUS_MATCH": {
+          "false_pairs": 233,
+          "true_pairs": 1032
+        },
+        "CONFLICTING_EVIDENCE": {
+          "false_pairs": 310,
+          "true_pairs": 7
+        },
+        "HIGH_CONFIDENCE_CANDIDATE": {
+          "false_pairs": 0,
+          "true_pairs": 875
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "false_pairs": 852,
+          "true_pairs": 340
+        },
+        "REJECTED_MATCH": {
+          "false_pairs": 18972,
+          "true_pairs": 1
+        }
+      },
+      "pairwise_false_merge_rate": 0.0,
+      "peak_python_memory_bytes": 103071425,
+      "people_generated": 150,
+      "person_split_rate": 1.0,
+      "posterior_brier": 0.0277,
+      "posterior_ece": 0.0261,
+      "precision": 1.0,
+      "recall_auto_merge": 0.4426,
+      "recall_including_review_queue": 0.9488,
+      "records": 949,
+      "reduction_ratio": 0.947406,
+      "seconds": 6.17,
+      "seed": 7
+    },
+    {
+      "candidate_generation_recall": 0.9875,
+      "cluster_false_merge_rate": 0.0,
+      "f1": 0.6091,
+      "false_merges_by_truth_prefix": {},
+      "false_split_rate": 0.5621,
+      "hard_negative_false_merges": 0,
+      "mentions": 1874,
+      "outcome_confusion": {
+        "AMBIGUOUS_MATCH": {
+          "false_pairs": 545,
+          "true_pairs": 1895
+        },
+        "CONFLICTING_EVIDENCE": {
+          "false_pairs": 664,
+          "true_pairs": 20
+        },
+        "HIGH_CONFIDENCE_CANDIDATE": {
+          "false_pairs": 0,
+          "true_pairs": 1753
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "false_pairs": 1809,
+          "true_pairs": 893
+        },
+        "REJECTED_MATCH": {
+          "false_pairs": 33712,
+          "true_pairs": 0
+        }
+      },
+      "pairwise_false_merge_rate": 0.0,
+      "peak_python_memory_bytes": 207880272,
+      "people_generated": 300,
+      "person_split_rate": 1.0,
+      "posterior_brier": 0.034,
+      "posterior_ece": 0.0312,
+      "precision": 1.0,
+      "recall_auto_merge": 0.4379,
+      "recall_including_review_queue": 0.9163,
+      "records": 1921,
+      "reduction_ratio": 0.976472,
+      "seconds": 12.706,
+      "seed": 31
+    }
+  ],
+  "generated_at": "2026-12-23T03:17:48.412549+00:00",
+  "scale": [
+    {
+      "candidate_generation": {
+        "all_pairs": 459361,
+        "blocks": 1793,
+        "blocks_compared_fully": 1793,
+        "blocks_windowed": 0,
+        "candidate_pairs": 383,
+        "compact_rejections": 19860,
+        "incremental": true,
+        "mentions": 959,
+        "reduction_ratio": 0.999166,
+        "rescored": 383,
+        "reused": 23184,
+        "strategies": [
+          "identifier",
+          "name_prefix",
+          "phonetic",
+          "sorted_tokens",
+          "token"
+        ]
+      },
+      "entities": 2090,
+      "exclusions": [],
+      "full_resolution_100pct_seconds": 0.33,
+      "full_resolution_99pct_seconds": 0.39,
+      "generation_seconds": 0.01,
+      "identifier_units": 1624,
+      "incremental_equals_full": true,
+      "incremental_plus_1pct_seconds": 0.16,
+      "incremental_rescored_pairs": 383,
+      "incremental_reused_pairs": 23184,
+      "mentions": 959,
+      "outcomes": {
+        "AMBIGUOUS_MATCH": 1244,
+        "CONFLICTING_EVIDENCE": 359,
+        "HIGH_CONFIDENCE_CANDIDATE": 914,
+        "INSUFFICIENT_EVIDENCE": 1162,
+        "REJECTED_MATCH": 28
+      },
+      "peak_rss_bytes": 250892288,
+      "peak_rss_gib": 0.23,
+      "people_generated": 152,
+      "quality": {
+        "candidate_generation_recall": 0.9954,
+        "f1": 0.6052,
+        "false_merges_by_truth_prefix": {},
+        "false_split_rate": 0.5661,
+        "hard_negative_false_merges": 0,
+        "pairwise_false_merge_rate": 0.0,
+        "person_split_rate": 1.0,
+        "posterior_brier": 0.0307,
+        "posterior_ece": 0.0298,
+        "precision": 1.0,
+        "recall_auto_merge": 0.4339,
+        "recall_including_review_queue": 0.9426
+      },
+      "records": 985,
+      "records_target": 1000,
+      "status": "COMPLETED"
+    },
+    {
+      "candidate_generation": {
+        "all_pairs": 45319960,
+        "blocks": 16797,
+        "blocks_compared_fully": 16797,
+        "blocks_windowed": 0,
+        "candidate_pairs": 4106,
+        "compact_rejections": 93860,
+        "incremental": true,
+        "mentions": 9521,
+        "reduction_ratio": 0.999909,
+        "rescored": 4106,
+        "reused": 137960,
+        "strategies": [
+          "identifier",
+          "name_prefix",
+          "phonetic",
+          "sorted_tokens",
+          "token"
+        ]
+      },
+      "entities": 20903,
+      "exclusions": [],
+      "full_resolution_100pct_seconds": 4.42,
+      "full_resolution_99pct_seconds": 5.11,
+      "generation_seconds": 0.12,
+      "identifier_units": 16295,
+      "incremental_equals_full": true,
+      "incremental_plus_1pct_seconds": 2.4,
+      "incremental_rescored_pairs": 4106,
+      "incremental_reused_pairs": 137960,
+      "mentions": 9521,
+      "outcomes": {
+        "AMBIGUOUS_MATCH": 14017,
+        "CONFLICTING_EVIDENCE": 3381,
+        "HIGH_CONFIDENCE_CANDIDATE": 8891,
+        "INSUFFICIENT_EVIDENCE": 21626,
+        "REJECTED_MATCH": 291
+      },
+      "peak_rss_bytes": 1050677248,
+      "peak_rss_gib": 0.98,
+      "people_generated": 1515,
+      "quality": {
+        "candidate_generation_recall": 0.9855,
+        "f1": 0.6115,
+        "false_merges_by_truth_prefix": {},
+        "false_split_rate": 0.5596,
+        "hard_negative_false_merges": 0,
+        "pairwise_false_merge_rate": 0.0,
+        "person_split_rate": 1.0,
+        "posterior_brier": 0.0508,
+        "posterior_ece": 0.0426,
+        "precision": 1.0,
+        "recall_auto_merge": 0.4404,
+        "recall_including_review_queue": 0.9266
+      },
+      "records": 9894,
+      "records_target": 10000,
+      "status": "COMPLETED"
+    },
+    {
+      "reason": "MemoryError (address-space limit) [limit 6.0 GiB]",
+      "records_target": 100000,
+      "seconds_before_failure": 78.3,
+      "status": "NOT_COMPLETED"
+    },
+    {
+      "reason": "    identifiers, parties = build_units(case_id, records) |                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^ | SystemError: error return without exception set [limit 6.0 GiB]",
+      "records_target": 1000000,
+      "seconds_before_failure": 32.9,
+      "status": "NOT_COMPLETED"
+    }
+  ]
+}

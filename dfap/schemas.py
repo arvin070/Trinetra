@@ -16,6 +16,22 @@ ALLOWED_MATCH_METHODS = {"EXACT", "PROBABILISTIC", "HEURISTIC"}
 SCHEMA_VERSION = "WP1.1"
 
 
+def resolved_identifiers(row) -> list[str]:
+    """Read confirmed aliases from the existing evidence JSON without changing columns."""
+    primary = str(row.get("raw_identifier", "")).strip()
+    identifiers = {primary} if primary else set()
+    if row.get("match_status") == "CONFIRMED":
+        evidence = row.get("evidence", "{}")
+        try:
+            evidence = json.loads(evidence) if isinstance(evidence, str) else evidence
+            aliases = evidence.get("raw_identifiers", []) if isinstance(evidence, dict) else []
+            if isinstance(aliases, list):
+                identifiers.update(a.strip() for a in aliases if isinstance(a, str) and a.strip())
+        except (ValueError, TypeError):
+            pass
+    return sorted(identifiers)
+
+
 class TemporalSemantics:
     OBSERVED_TIMESTAMP = "OBSERVED_TIMESTAMP"
     SEQUENCE_ORDER_SURROGATE = "SEQUENCE_ORDER_SURROGATE"

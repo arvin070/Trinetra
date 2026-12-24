@@ -171,7 +171,7 @@ class DatasetRegistry:
             if missing:
                 raise MissingRealDatasetError(
                     f"Authentic public dataset '{key}' is absent at {missing}.\n"
-                    f"DFAP refuses to fall back to synthetic data in REAL_PUBLIC_DATA mode.\n"
+                    f"TRINETRA refuses to fall back to synthetic data in REAL_PUBLIC_DATA mode.\n"
                     f"Please acquire the real files according to docs/DATASET_ACQUISITION.md."
                 )
 
@@ -184,7 +184,7 @@ class DatasetRegistry:
                         f"Source file '{src_files[0]}' SHA-256 mismatch!\n"
                         f"Expected authoritative hash: {expected_sha256}\n"
                         f"Actual computed hash:       {actual_sha256}\n"
-                        f"DFAP halts ingestion to prevent corrupted data propagation."
+                        f"TRINETRA halts ingestion to prevent corrupted data propagation."
                     )
 
             p1 = src_files[0]

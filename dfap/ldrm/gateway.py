@@ -49,9 +49,9 @@ def initialize_ldrm(backend: InvestigationWorkspaceBackend) -> LawfulDataRequest
     try:
         sender = module.repository.get("email_sender", "institution")
         if not sender.get("authorized_by") or not sender.get("identity", "").strip():
-            module.communication.configure_sender("admin-001", "requests@dfap.test", "DFAP Law Enforcement Authority")
+            module.communication.configure_sender("admin-001", "requests@dfap.test", "TRINETRA Law Enforcement Authority")
     except KeyError:
-        module.communication.configure_sender("admin-001", "requests@dfap.test", "DFAP Law Enforcement Authority")
+        module.communication.configure_sender("admin-001", "requests@dfap.test", "TRINETRA Law Enforcement Authority")
 
     # Load synthetic providers
     existing = module.service.provider_registry.list_providers("admin-001")

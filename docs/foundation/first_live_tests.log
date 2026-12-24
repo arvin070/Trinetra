@@ -1,0 +1,116 @@
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 33%]
+........................................................................ [ 41%]
+........................................................................ [ 49%]
+........................................................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 74%]
+........................................................................ [ 82%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+../../../venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_end_to_end_pipeline.py: 3 warnings
+tests/test_gate1.py: 1 warning
+tests/test_linkage_and_clustering.py: 2 warnings
+tests/test_m13_m14_identity_safety.py: 1 warning
+tests/test_m1_enterprise_hardening.py: 15 warnings
+tests/test_m1_identity_ambiguity.py: 1 warning
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/scratch/foundation/live/dfap/linkage.py:263: Pandas4Warning: The inplace keyword in DataFrame.drop is deprecated and will be removed in a future version (PDEP-8).
+  See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecation-inplace for more details.
+    canonical_df_updated.drop(columns=["unique_id"], inplace=True, errors="ignore")
+
+tests/test_frontend_integration.py: 41 warnings
+tests/test_gnn_explainer_and_stumpy.py: 240 warnings
+tests/test_graph_ml_ablation.py: 400 warnings
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/torch_geometric/inspector.py:433: DeprecationWarning: Failing to pass a value to the 'type_params' parameter of 'typing._eval_type' is deprecated, as it leads to incorrect behaviour when calling typing._eval_type on a stringified annotation that references a PEP 695 type parameter. It will be disallowed in Python 3.15.
+    return typing._eval_type(value, _globals, None)  # type: ignore
+
+tests/test_frontend_integration.py::test_grounded_narratives
+tests/test_frontend_integration.py::test_all_20_sidebar_module_endpoints
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/scratch/foundation/live/dfap/api_workspace.py:1140: PydanticDeprecatedSince20: The `dict` method is deprecated; use `model_dump` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    res = narrative.dict()
+
+tests/test_m3_enterprise_hardening.py::test_probability_calibration_and_ece
+tests/test_m3_enterprise_hardening.py::test_probability_calibration_and_ece
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+    warnings.warn(depr_msg, FutureWarning)
+
+tests/wp4/test_enterprise_certification.py::test_persistent_graph_bounded_memory_and_eviction
+tests/wp4/test_enterprise_certification.py::test_temporal_model_artifact_loading
+tests/wp4/test_enterprise_certification.py::test_temporal_deterministic_inference
+tests/wp4/test_enterprise_certification.py::test_temporal_no_future_feature_leakage
+tests/wp4/test_enterprise_certification.py::test_temporal_model_version_propagation_and_output_schema
+tests/wp4/test_enterprise_certification.py::test_temporal_multi_seed_metrics_thresholds
+tests/wp4/test_enterprise_streaming_gate.py::test_zero_baseline_artifact_mutation_after_enterprise_run
+tests/wp4/test_live_streaming.py::test_end_to_end_streaming_pipeline_progression
+tests/wp4/test_live_streaming.py::test_zero_baseline_artifact_mutation
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator LabelEncoder from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/wp4/test_enterprise_certification.py::test_persistent_graph_bounded_memory_and_eviction
+tests/wp4/test_enterprise_certification.py::test_temporal_model_artifact_loading
+tests/wp4/test_enterprise_certification.py::test_temporal_deterministic_inference
+tests/wp4/test_enterprise_certification.py::test_temporal_no_future_feature_leakage
+tests/wp4/test_enterprise_certification.py::test_temporal_model_version_propagation_and_output_schema
+tests/wp4/test_enterprise_certification.py::test_temporal_multi_seed_metrics_thresholds
+tests/wp4/test_enterprise_streaming_gate.py::test_zero_baseline_artifact_mutation_after_enterprise_run
+tests/wp4/test_live_streaming.py::test_end_to_end_streaming_pipeline_progression
+tests/wp4/test_live_streaming.py::test_zero_baseline_artifact_mutation
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator _BinMapper from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/wp4/test_enterprise_certification.py::test_persistent_graph_bounded_memory_and_eviction
+tests/wp4/test_enterprise_certification.py::test_temporal_model_artifact_loading
+tests/wp4/test_enterprise_certification.py::test_temporal_deterministic_inference
+tests/wp4/test_enterprise_certification.py::test_temporal_no_future_feature_leakage
+tests/wp4/test_enterprise_certification.py::test_temporal_model_version_propagation_and_output_schema
+tests/wp4/test_enterprise_certification.py::test_temporal_multi_seed_metrics_thresholds
+tests/wp4/test_enterprise_streaming_gate.py::test_zero_baseline_artifact_mutation_after_enterprise_run
+tests/wp4/test_live_streaming.py::test_end_to_end_streaming_pipeline_progression
+tests/wp4/test_live_streaming.py::test_zero_baseline_artifact_mutation
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator HistGradientBoostingClassifier from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+22.31s call     tests/test_frontend_integration.py::test_all_20_sidebar_module_endpoints
+20.40s call     tests/test_feature2_narrative.py::test_generate_narrative_internal_brief
+20.02s call     tests/test_m3_enterprise_hardening.py::test_multi_seed_benchmark_evaluation
+19.75s call     tests/test_feature2_narrative.py::test_court_summary_separation
+19.73s call     tests/test_feature2_narrative.py::test_repeated_evidence_flag
+19.71s call     tests/test_frontend_integration.py::test_grounded_narratives
+19.60s call     tests/test_feature2_narrative.py::test_m4_m12_immutability
+19.20s call     tests/wp4/test_enterprise_certification.py::test_persistent_graph_scale_10k_events
+13.06s call     tests/test_cli_agent_args.py::test_agent_investigate_args
+12.94s call     tests/test_m14_agentic_investigation.py::test_four_domain_e2e_investigation
+11.29s call     tests/test_cli_agent_args.py::test_agent_investigate_args_2
+11.12s call     tests/wp4/test_enterprise_certification.py::test_equivalent_er_speed_benchmark_1k_10k_100k
+10.51s call     tests/test_m14_agentic_investigation.py::test_m13_cli_agent_investigate_and_trace
+10.49s call     tests/test_m14_agentic_investigation.py::test_deterministic_repeated_execution
+10.44s call     tests/test_m14_agentic_investigation.py::test_provenance_binding
+10.10s call     tests/test_m14_agentic_investigation.py::test_evidence_binding
+10.00s call     tests/test_frontend_integration.py::test_regional_language_translation
+9.01s call     tests/test_feature1_query_parsing.py::test_unresolved_temporal_expression_needs_clarification
+7.51s call     tests/test_frontend_integration.py::test_copilot_investigation_preserves_question
+7.25s call     tests/test_graph_ml_ablation.py::test_deterministic_inference
+6.68s call     tests/test_feature1_query_parsing.py::test_resolved_temporal_bounds_passed_to_m13
+6.12s call     tests/test_feature5_regional_language.py::test_2_punjabi_to_english_schema
+5.95s call     tests/test_feature1_query_parsing.py::test_l_multi_turn_context
+5.74s call     tests/test_m14_agentic_investigation.py::test_m14_copilot_routing
+5.36s call     tests/test_m1_enterprise_hardening.py::test_multi_seed_er_reproducibility
+5.16s call     tests/test_m14_agentic_investigation.py::test_unsupported_claim_rejection
+5.14s call     tests/test_m14_agentic_investigation.py::test_m12_conflict_propagation
+5.13s call     tests/test_frontend_integration.py::test_entity_search_disambiguation_gate
+4.88s call     tests/test_m14_agentic_investigation.py::test_m11_conflict_propagation
+4.61s call     tests/test_feature1_query_parsing.py::test_m_event_log
+869 passed, 736 warnings in 547.39s (0:09:07)

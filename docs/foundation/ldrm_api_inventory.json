@@ -1,0 +1,678 @@
+[
+  {
+    "relative_path": "/requests",
+    "method": "POST",
+    "operation_id": "create_request_requests_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests",
+    "method": "GET",
+    "operation_id": "list_requests_requests_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}",
+    "method": "GET",
+    "operation_id": "get_request_requests__request_id__get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}",
+    "method": "PUT",
+    "operation_id": "update_request_requests__request_id__put",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/submit",
+    "method": "POST",
+    "operation_id": "submit_requests__request_id__submit_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/legal-review",
+    "method": "POST",
+    "operation_id": "review_requests__request_id__legal_review_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/authorize",
+    "method": "POST",
+    "operation_id": "authorize_requests__request_id__authorize_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/sign",
+    "method": "POST",
+    "operation_id": "sign_requests__request_id__sign_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/prepare-dispatch",
+    "method": "POST",
+    "operation_id": "prepare_requests__request_id__prepare_dispatch_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/dispatch",
+    "method": "POST",
+    "operation_id": "dispatch_requests__request_id__dispatch_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/packages/{version}",
+    "method": "GET",
+    "operation_id": "package_requests__request_id__packages__version__get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/history",
+    "method": "GET",
+    "operation_id": "history_requests__request_id__history_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/provenance",
+    "method": "GET",
+    "operation_id": "provenance_requests__request_id__provenance_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/transmissions",
+    "method": "GET",
+    "operation_id": "transmissions_requests__request_id__transmissions_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/receive-response",
+    "method": "POST",
+    "operation_id": "receive_requests__request_id__receive_response_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/responses",
+    "method": "GET",
+    "operation_id": "responses_requests__request_id__responses_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/responses/{response_id}/verify",
+    "method": "POST",
+    "operation_id": "verify_requests__request_id__responses__response_id__verify_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/responses/{response_id}/register",
+    "method": "POST",
+    "operation_id": "register_response_requests__request_id__responses__response_id__register_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/responses/{response_id}/ingest",
+    "method": "POST",
+    "operation_id": "ingest_requests__request_id__responses__response_id__ingest_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/close",
+    "method": "POST",
+    "operation_id": "close_requests__request_id__close_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/actions/{action}",
+    "method": "POST",
+    "operation_id": "exception_requests__request_id__actions__action__post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/mock-status",
+    "method": "POST",
+    "operation_id": "mock_status_requests__request_id__mock_status_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/providers",
+    "method": "GET",
+    "operation_id": "providers_providers_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/providers",
+    "method": "POST",
+    "operation_id": "register_provider_providers_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/providers/{provider_id}",
+    "method": "GET",
+    "operation_id": "provider_providers__provider_id__get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/providers/{provider_id}",
+    "method": "PUT",
+    "operation_id": "update_provider_providers__provider_id__put",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/providers/{provider_id}/verify",
+    "method": "PUT",
+    "operation_id": "verify_provider_providers__provider_id__verify_put",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/providers/{provider_id}/suspend",
+    "method": "POST",
+    "operation_id": "suspend_provider_providers__provider_id__suspend_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/advisory/check-duplicates",
+    "method": "POST",
+    "operation_id": "check_duplicates_advisory_check_duplicates_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/advisory/minimize-scope",
+    "method": "POST",
+    "operation_id": "minimize_scope_advisory_minimize_scope_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/queries",
+    "method": "POST",
+    "operation_id": "create_provider_query_requests__request_id__queries_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/queries",
+    "method": "GET",
+    "operation_id": "list_provider_queries_requests__request_id__queries_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/queries/{query_id}/respond",
+    "method": "POST",
+    "operation_id": "respond_provider_query_requests__request_id__queries__query_id__respond_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/communication/sender",
+    "method": "PUT",
+    "operation_id": "configure_sender_communication_sender_put",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/providers/{provider_id}/destinations/{destination_id}/verify",
+    "method": "PUT",
+    "operation_id": "verify_destination_providers__provider_id__destinations__destination_id__verify_put",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/providers/{provider_id}/test-callback-key",
+    "method": "PUT",
+    "operation_id": "callback_key_providers__provider_id__test_callback_key_put",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/submission-preparations",
+    "method": "GET",
+    "operation_id": "preparations_requests__request_id__submission_preparations_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/record-submission",
+    "method": "POST",
+    "operation_id": "record_submission_requests__request_id__record_submission_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/test-messages",
+    "method": "GET",
+    "operation_id": "test_messages_requests__request_id__test_messages_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/quarantine",
+    "method": "GET",
+    "operation_id": "quarantine_requests__request_id__quarantine_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/providers/{provider_id}/test-replies",
+    "method": "POST",
+    "operation_id": "test_reply_providers__provider_id__test_replies_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/requests/{request_id}/test-api-status",
+    "method": "POST",
+    "operation_id": "api_status_requests__request_id__test_api_status_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/provider-callbacks/{provider_id}",
+    "method": "POST",
+    "operation_id": "provider_callback_provider_callbacks__provider_id__post",
+    "security": []
+  },
+  {
+    "relative_path": "/integrations",
+    "method": "GET",
+    "operation_id": "list_integrations_integrations_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations",
+    "method": "POST",
+    "operation_id": "create_integration_integrations_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}",
+    "method": "GET",
+    "operation_id": "get_integration_integrations__integration_profile_id__get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}",
+    "method": "PUT",
+    "operation_id": "update_integration_integrations__integration_profile_id__put",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}/validate-configuration",
+    "method": "POST",
+    "operation_id": "validate_configuration_integrations__integration_profile_id__validate_configuration_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}/contract-tests",
+    "method": "POST",
+    "operation_id": "run_contract_tests_integrations__integration_profile_id__contract_tests_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}/verify-endpoint",
+    "method": "POST",
+    "operation_id": "verify_endpoint_integrations__integration_profile_id__verify_endpoint_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}/approvals/{kind}",
+    "method": "POST",
+    "operation_id": "record_approval_integrations__integration_profile_id__approvals__kind__post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}/status",
+    "method": "POST",
+    "operation_id": "advance_status_integrations__integration_profile_id__status_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}/activate",
+    "method": "POST",
+    "operation_id": "activate_integrations__integration_profile_id__activate_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}/suspend",
+    "method": "POST",
+    "operation_id": "suspend_integrations__integration_profile_id__suspend_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/integrations/{integration_profile_id}/revoke",
+    "method": "POST",
+    "operation_id": "revoke_integrations__integration_profile_id__revoke_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/certificates",
+    "method": "GET",
+    "operation_id": "list_certificates_certificates_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/certificates",
+    "method": "POST",
+    "operation_id": "register_certificate_certificates_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/endpoint-allowlist",
+    "method": "GET",
+    "operation_id": "list_allowlist_endpoint_allowlist_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/endpoint-allowlist",
+    "method": "POST",
+    "operation_id": "add_allowlist_entry_endpoint_allowlist_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/readiness",
+    "method": "GET",
+    "operation_id": "readiness_readiness_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/health/integrations",
+    "method": "GET",
+    "operation_id": "integration_health_health_integrations_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/sandbox-authorizations",
+    "method": "GET",
+    "operation_id": "list_sandbox_authorizations_sandbox_authorizations_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/sandbox-authorizations",
+    "method": "POST",
+    "operation_id": "record_sandbox_authorization_sandbox_authorizations_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/sandbox-authorizations/{sandbox_authorization_id}/activate",
+    "method": "POST",
+    "operation_id": "activate_sandbox_authorization_sandbox_authorizations__sandbox_authorization_id__activate_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/sandbox-authorizations/{sandbox_authorization_id}/suspend",
+    "method": "POST",
+    "operation_id": "suspend_sandbox_authorization_sandbox_authorizations__sandbox_authorization_id__suspend_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/sandbox-authorizations/{sandbox_authorization_id}/revoke",
+    "method": "POST",
+    "operation_id": "revoke_sandbox_authorization_sandbox_authorizations__sandbox_authorization_id__revoke_post",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/sandbox-authorizations/{sandbox_authorization_id}/exchanges",
+    "method": "GET",
+    "operation_id": "sandbox_exchanges_sandbox_authorizations__sandbox_authorization_id__exchanges_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  },
+  {
+    "relative_path": "/evidence/{evidence_id}/provenance",
+    "method": "GET",
+    "operation_id": "evidence_provenance_evidence__evidence_id__provenance_get",
+    "security": [
+      {
+        "HTTPBearer": []
+      }
+    ]
+  }
+]

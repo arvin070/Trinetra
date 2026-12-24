@@ -585,7 +585,7 @@ class ForensicCasePacketEngine:
         sh = packet.source_health
 
         lines = [
-            f"# DFAP Forensic Case Dossier: {c['case_id']}",
+            f"# TRINETRA Forensic Case Dossier: {c['case_id']}",
             f"**Generated:** `{packet.generated_at}`  ",
             f"**Schema Version:** `{packet.schema_version}`  ",
             f"**Forensic Packet SHA-256 Digest:** `{packet.packet_digest}`  ",

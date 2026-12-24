@@ -10,7 +10,7 @@ from typing import Dict, Any, List
 import pandas as pd
 
 from dfap.ingestion import IngestionParser
-from dfap.provenance import generate_provenance_ledger, export_provenance_ledger, SCHEMA_VERSION
+from dfap.provenance import generate_provenance_ledger, export_provenance_ledger, SCHEMA_VERSION, require_unfrozen_output
 from dfap.linkage import EntityResolver, MODEL_VERSION
 
 PIPELINE_VERSION = "1.0.0"
@@ -42,6 +42,7 @@ class DFAPPipeline:
 
     def run(self, raw_data_dir: str, output_dir: str) -> Dict[str, Any]:
         """Runs the full WP1 pipeline end-to-end."""
+        require_unfrozen_output(output_dir)
         os.makedirs(output_dir, exist_ok=True)
         ingestion_ts = datetime.now(timezone.utc).isoformat()
         run_id = f"RUN_{uuid.uuid4().hex[:12].upper()}"

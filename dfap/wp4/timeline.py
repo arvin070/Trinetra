@@ -7,6 +7,7 @@ from typing import Dict, List, Any, Optional, Tuple
 import pandas as pd
 from dateutil.parser import isoparse
 from datetime import timezone
+from dfap.schemas import resolved_identifiers
 
 from dfap.wp4.contracts import (
     ErrorCode,
@@ -38,7 +39,8 @@ class TimelineService:
             for _, row in self.df_entities.iterrows():
                 raw = str(row["raw_identifier"]).strip()
                 can = str(row["canonical_entity_id"]).strip()
-                self.actor_to_canonical[raw] = can
+                for alias in resolved_identifiers(row):
+                    self.actor_to_canonical[alias] = can
                 self.actor_to_canonical[can] = can
 
     def _parse_utc_iso(self, ts_str: Optional[str]) -> Optional[float]:

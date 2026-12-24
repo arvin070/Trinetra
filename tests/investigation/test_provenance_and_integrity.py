@@ -28,7 +28,7 @@ def test_synthetic_data_rejected_when_real_mode_requested():
     with pytest.raises(MissingRealDatasetError) as exc_info:
         registry.ingest("elliptic", tier=DataProvenanceTier.REAL_PUBLIC_DATA)
     assert "is absent" in str(exc_info.value)
-    assert "DFAP refuses to fall back to synthetic data" in str(exc_info.value)
+    assert "TRINETRA refuses to fall back to synthetic data" in str(exc_info.value)
 
 
 def test_source_file_hash_is_recorded():

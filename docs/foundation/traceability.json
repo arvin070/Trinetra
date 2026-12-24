@@ -1,0 +1,707 @@
+{
+  "artifacts": {
+    "canonical_events.parquet": {
+      "expected_sha256": "74a404b4cf2b138315dee71a833ec3baae494e9e96143b48a5248378bc869c33",
+      "matches_frozen_manifest": true,
+      "rows": 13,
+      "schema": [
+        {
+          "name": "event_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "timestamp",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "actor_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "target_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "event_type",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "source_domain",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "attributes",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "sha256_hash",
+          "nullable": true,
+          "type": "large_string"
+        }
+      ],
+      "sha256": "74a404b4cf2b138315dee71a833ec3baae494e9e96143b48a5248378bc869c33"
+    },
+    "financial_features.parquet": {
+      "expected_sha256": "569f90b856f6ee9719848121a73b693c88b2b505338d672fbc473aa1e59ad59e",
+      "matches_frozen_manifest": true,
+      "rows": 32,
+      "schema": [
+        {
+          "name": "entity_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "feature_name",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "feature_value",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "window",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "source",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "evidence_refs",
+          "nullable": true,
+          "type": "list<element: string>"
+        }
+      ],
+      "sha256": "569f90b856f6ee9719848121a73b693c88b2b505338d672fbc473aa1e59ad59e"
+    },
+    "graph_features.parquet": {
+      "expected_sha256": "0c947a6da18ba504f7a3329c04b2fc4dd4a4f5394eaaee09d5f50142c35815f7",
+      "matches_frozen_manifest": true,
+      "rows": 32,
+      "schema": [
+        {
+          "name": "entity_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "feature_name",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "feature_value",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "window",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "source",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "evidence_refs",
+          "nullable": true,
+          "type": "list<element: string>"
+        }
+      ],
+      "sha256": "0c947a6da18ba504f7a3329c04b2fc4dd4a4f5394eaaee09d5f50142c35815f7"
+    },
+    "m3/findings/findings.parquet": {
+      "expected_sha256": "6624c7cfcc6474e066eb4c1b7f83c23d452eade89e3e07c442315038199784b5",
+      "matches_frozen_manifest": true,
+      "rows": 12,
+      "schema": [
+        {
+          "name": "finding_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "finding_version",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "created_at",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "entity_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "timestamp_start",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "timestamp_end",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "anomaly_type",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "domain_scores",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "behavior_score",
+          "nullable": true,
+          "type": "null"
+        },
+        {
+          "name": "graph_score",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "temporal_score",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "sequence_score",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "fusion_model",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "composite_score",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "belief_anomalous",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "belief_normal",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "uncertainty",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "conflict",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "conflict_flag",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "missing_domains",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "calibrated_probability",
+          "nullable": true,
+          "type": "null"
+        },
+        {
+          "name": "event_ids",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "graph_refs",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "evidence_refs",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "evidence_count",
+          "nullable": true,
+          "type": "int64"
+        },
+        {
+          "name": "anomaly_ref",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "sequence_match_count",
+          "nullable": true,
+          "type": "int64"
+        },
+        {
+          "name": "model_version",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "feature_version",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "config_hash",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "review_state",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "status",
+          "nullable": true,
+          "type": "large_string"
+        }
+      ],
+      "sha256": "6624c7cfcc6474e066eb4c1b7f83c23d452eade89e3e07c442315038199784b5"
+    },
+    "provenance_ledger.parquet": {
+      "expected_sha256": "fc4494ddb4aae33818a873cf5a5120f154ac1f06238fe8d53decb365623fa455",
+      "matches_frozen_manifest": true,
+      "rows": 13,
+      "schema": [
+        {
+          "name": "sha256_hash",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "source_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "source_file",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "source_row_index",
+          "nullable": true,
+          "type": "int64"
+        },
+        {
+          "name": "ingestion_timestamp",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "schema_version",
+          "nullable": true,
+          "type": "large_string"
+        }
+      ],
+      "sha256": "fc4494ddb4aae33818a873cf5a5120f154ac1f06238fe8d53decb365623fa455"
+    },
+    "resolved_entities.parquet": {
+      "expected_sha256": "3675197428fa029fea29c28bcb4390443397cb5a7555682338a1471f327933cb",
+      "matches_frozen_manifest": true,
+      "rows": 12,
+      "schema": [
+        {
+          "name": "canonical_entity_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "raw_identifier",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "identifier_type",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "match_confidence",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "match_method",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "match_status",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "evidence",
+          "nullable": true,
+          "type": "large_string"
+        }
+      ],
+      "sha256": "3675197428fa029fea29c28bcb4390443397cb5a7555682338a1471f327933cb"
+    },
+    "social_features.parquet": {
+      "expected_sha256": "46f8cac5879fb5ea04456eef438bad44688977dbe55379c7355598e94ac4ad8b",
+      "matches_frozen_manifest": true,
+      "rows": 6,
+      "schema": [
+        {
+          "name": "entity_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "feature_name",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "feature_value",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "window",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "source",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "evidence_refs",
+          "nullable": true,
+          "type": "list<element: string>"
+        }
+      ],
+      "sha256": "46f8cac5879fb5ea04456eef438bad44688977dbe55379c7355598e94ac4ad8b"
+    },
+    "telecom_features.parquet": {
+      "expected_sha256": "f93a398026cf6692d9c37ae2d633be8fd7310830280db2391966e6dc8b04e0ef",
+      "matches_frozen_manifest": true,
+      "rows": 33,
+      "schema": [
+        {
+          "name": "entity_id",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "feature_name",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "feature_value",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "name": "window",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "source",
+          "nullable": true,
+          "type": "large_string"
+        },
+        {
+          "name": "evidence_refs",
+          "nullable": true,
+          "type": "list<element: string>"
+        }
+      ],
+      "sha256": "f93a398026cf6692d9c37ae2d633be8fd7310830280db2391966e6dc8b04e0ef"
+    }
+  },
+  "checks": {
+    "all_feature_refs_resolve": true,
+    "all_findings_fully_evidenced": true,
+    "all_raw_source_rows_verified": true,
+    "event_provenance_exact_set": true,
+    "exact_wp1_columns": true,
+    "unique_event_ids": true,
+    "unique_provenance_hashes": true
+  },
+  "features": {
+    "financial_features.parquet": {
+      "rows": 32,
+      "unresolved_reference_rows": []
+    },
+    "graph_features.parquet": {
+      "rows": 32,
+      "unresolved_reference_rows": []
+    },
+    "social_features.parquet": {
+      "rows": 6,
+      "unresolved_reference_rows": []
+    },
+    "telecom_features.parquet": {
+      "rows": 33,
+      "unresolved_reference_rows": []
+    }
+  },
+  "findings": [
+    {
+      "event_ids": [
+        "EVT_3ECE757380845FF1"
+      ],
+      "evidence_refs": [
+        "041fb8d87f35167b6950f8dc3bf4b9f01f183a8d9af5623d5126e3356a2340c6"
+      ],
+      "finding_id": "FND_05BE1163DB9D",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_2E6D0B5BF290511B",
+        "EVT_3ECE757380845FF1"
+      ],
+      "evidence_refs": [
+        "56d9c6c7c95955bd6cbabf7cb0ad0761ebb698b3f8d9a12c58922bec7c243a16",
+        "041fb8d87f35167b6950f8dc3bf4b9f01f183a8d9af5623d5126e3356a2340c6"
+      ],
+      "finding_id": "FND_0C1EAAEDE1F4",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_6F0AD88A0B3352ED"
+      ],
+      "evidence_refs": [
+        "e05684dc16be43fdb4570b3e1fccbf639e3588baf8a60a53fad15dca166f033a"
+      ],
+      "finding_id": "FND_2160B46D711B",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_378403DAB1935348",
+        "EVT_93DE2AE393FA59A5"
+      ],
+      "evidence_refs": [
+        "614024df9402bae3e6c43bb20babe3388bf52cd9adf8098f26e26f5f8020e06f",
+        "ad8e2922c863ab46f5f4375b1fbad1607ddbc97419c5d9005a3b801a34b43012"
+      ],
+      "finding_id": "FND_4E6C38581823",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_025E41E766045F59"
+      ],
+      "evidence_refs": [
+        "972e854ffb8d1dd6140dc48166170649935aec10d40167f1201cb0cd679cfa24"
+      ],
+      "finding_id": "FND_4F5C80EABBC4",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_5185DFC2533053E7"
+      ],
+      "evidence_refs": [
+        "fa5a6f9e92873839ff67aa6e4a1f6cd7cf234803427e1f17950ffca36637f11a"
+      ],
+      "finding_id": "FND_52C781D4C508",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_5DC24F9CEE305733"
+      ],
+      "evidence_refs": [
+        "ed34783c2c9d03c71ed5944782c84f073418adbe330a7ec825a64421a93cf10a"
+      ],
+      "finding_id": "FND_71B0B2CDF9F0",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_99337CD5031D505F"
+      ],
+      "evidence_refs": [
+        "2473a400b94cbbfc85f58e7f926e492a5158320bd8dafbe569a41209acdf43b8"
+      ],
+      "finding_id": "FND_8A0DB56EE56B",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_66B7D8491B8E52B6"
+      ],
+      "evidence_refs": [
+        "7fb9b95ca32803dcbaad37fcd60c907384d57a3eb9bd1df3d905f32d0a3a1eb7"
+      ],
+      "finding_id": "FND_9C776282B239",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_80E854E8D3B557DC"
+      ],
+      "evidence_refs": [
+        "e248c66d000150b130280e00e4343b4f3c61aca54fda0ab29eafc9b2b762a7ca"
+      ],
+      "finding_id": "FND_BD3F267148FD",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_32388332EC125B2F"
+      ],
+      "evidence_refs": [
+        "75e9acf15d88ddb9041d293807643457e99683253357b6ac42467adc2f41d053"
+      ],
+      "finding_id": "FND_C98A872A145F",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    },
+    {
+      "event_ids": [
+        "EVT_1804AFD0C1335A29"
+      ],
+      "evidence_refs": [
+        "878b516a236bb31641a9c76c1f59d6065ea4b3e382f616239374a27b70a9e9e4"
+      ],
+      "finding_id": "FND_E5FE28203723",
+      "issues": [],
+      "status": "FULLY_EVIDENCED"
+    }
+  ],
+  "raw_source_rows": [
+    {
+      "evidence_ref": "972e854ffb8d1dd6140dc48166170649935aec10d40167f1201cb0cd679cfa24",
+      "row": 0,
+      "source_file": "bank_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "7fb9b95ca32803dcbaad37fcd60c907384d57a3eb9bd1df3d905f32d0a3a1eb7",
+      "row": 1,
+      "source_file": "bank_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "e05684dc16be43fdb4570b3e1fccbf639e3588baf8a60a53fad15dca166f033a",
+      "row": 0,
+      "source_file": "banking_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "e248c66d000150b130280e00e4343b4f3c61aca54fda0ab29eafc9b2b762a7ca",
+      "row": 1,
+      "source_file": "banking_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "56d9c6c7c95955bd6cbabf7cb0ad0761ebb698b3f8d9a12c58922bec7c243a16",
+      "row": 0,
+      "source_file": "cdr_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "041fb8d87f35167b6950f8dc3bf4b9f01f183a8d9af5623d5126e3356a2340c6",
+      "row": 1,
+      "source_file": "cdr_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "fa5a6f9e92873839ff67aa6e4a1f6cd7cf234803427e1f17950ffca36637f11a",
+      "row": 2,
+      "source_file": "cdr_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "ed34783c2c9d03c71ed5944782c84f073418adbe330a7ec825a64421a93cf10a",
+      "row": 0,
+      "source_file": "ipdr_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "878b516a236bb31641a9c76c1f59d6065ea4b3e382f616239374a27b70a9e9e4",
+      "row": 1,
+      "source_file": "ipdr_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "75e9acf15d88ddb9041d293807643457e99683253357b6ac42467adc2f41d053",
+      "row": 0,
+      "source_file": "social_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "614024df9402bae3e6c43bb20babe3388bf52cd9adf8098f26e26f5f8020e06f",
+      "row": 1,
+      "source_file": "social_records.csv",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "2473a400b94cbbfc85f58e7f926e492a5158320bd8dafbe569a41209acdf43b8",
+      "row": 0,
+      "source_file": "social_records.json",
+      "status": "VERIFIED"
+    },
+    {
+      "evidence_ref": "ad8e2922c863ab46f5f4375b1fbad1607ddbc97419c5d9005a3b801a34b43012",
+      "row": 1,
+      "source_file": "social_records.json",
+      "status": "VERIFIED"
+    }
+  ],
+  "source_files": {
+    "bank_records.csv": "0f9b40806721f85cd31392204bb1d9d64c5594b86d3ef534c189fea83d3030e2",
+    "banking_records.csv": "1915fcb317b24cc372db19406b39a5555870da714d223775039d1c0fc3fb63fe",
+    "cdr_records.csv": "9c2a079172431b670f98c1c5b27ca9445e3f849e5e230dead699c97c17c1ff26",
+    "ipdr_records.csv": "305112e2943f064ad42e915192a624bd692e6c22050b954cda919035eb186ce5",
+    "social_records.csv": "6afa640d057913ef581b87e198608408766153e1852609c1735a255752918eef",
+    "social_records.json": "c8da4ef06fe719cf17fb5969adf5367ddcce98df61594aac19ae437eb744f797"
+  },
+  "validation_passed": true
+}

@@ -208,7 +208,7 @@ def test_missing_real_file_fails_closed():
     with pytest.raises(MissingRealDatasetError) as exc_info:
         reg.ingest("elliptic", tier=DataProvenanceTier.REAL_PUBLIC_DATA)
     assert "is absent" in str(exc_info.value)
-    assert "DFAP refuses to fall back to synthetic data" in str(exc_info.value)
+    assert "TRINETRA refuses to fall back to synthetic data" in str(exc_info.value)
 
 
 def test_synthetic_fallback_strictly_prohibited():

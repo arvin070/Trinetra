@@ -1,0 +1,29 @@
+
+[10K PERSISTENT GRAPH BENCHMARK]
+  Total Duration:     26.17s
+  Throughput:         382.1 events/sec
+  Mean Latency:       2.62 ms
+  p50 Latency:        1.84 ms
+  p95 Latency:        6.87 ms
+  p99 Latency:        9.98 ms
+  Active Vertices:    588 (bounded <= 1000)
+  Total Evictions:    9482
+.
+=============================== warnings summary ===============================
+tests/wp4/test_enterprise_certification.py::test_persistent_graph_scale_10k_events
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator LabelEncoder from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/wp4/test_enterprise_certification.py::test_persistent_graph_scale_10k_events
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator _BinMapper from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/wp4/test_enterprise_certification.py::test_persistent_graph_scale_10k_events
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator HistGradientBoostingClassifier from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 3 warnings in 27.12s

@@ -641,6 +641,27 @@ class AgenticInvestigationOrchestrator:
         # Resolve Target Scope IDs
         res_case, res_ent, res_fnd = self._resolve_context_ids(question, case_id, entity_id, finding_id)
 
+        # Cache entries have no workspace revision; never reuse them across runs.
+        self._tool_cache.clear()
+        invalid_scope = (
+            (res_case and res_case not in self.backend.cases)
+            or (res_ent and res_ent not in self.backend.valid_entities)
+            or (res_fnd and res_fnd not in self.backend.findings_by_id)
+        )
+        if invalid_scope or not any((res_case, res_ent, res_fnd)):
+            self._record_transition(transitions, AgentState.QUESTION_RECEIVED.value,
+                                    AgentState.UNAVAILABLE.value, "No unique authoritative investigation scope.")
+            return AgenticInvestigationResult(
+                agent_run_id=agent_run_id, status=AgentState.UNAVAILABLE.value,
+                answer="UNAVAILABLE: Select a valid, unambiguous case, entity, or finding before investigation.",
+                claims=[], tool_trace=[], evidence_refs=[], provenance_refs=[],
+                uncertainties=["Insufficient or ambiguous authoritative scope."],
+                limitations=["No evidence was inferred from an unresolved identifier."],
+                next_actions=["Resolve the investigation scope with a human investigator."],
+                requires_human_review=True, audit_verifiable=False, question=question,
+                case_id=res_case, entity_id=res_ent, finding_id=res_fnd,
+                state_transitions=transitions)
+
         # Check local Ollama health
         health = self.ollama_client.health_check()
         if health.get("status") != "OK":
@@ -775,7 +796,7 @@ class AgenticInvestigationOrchestrator:
                     requires_human_review = True
 
         if is_conflicted and not conflicting_pair_str:
-            conflicting_pair_str = "FINANCIAL vs SOCIAL"
+            conflicting_pair_str = "unresolved domain pair"
 
         # Special query handling: Guilt / criminal proof refusal
         is_guilt_query = any(w in lower_q for w in ["guilt", "guilty", "prove the suspect", "prove guilt"])
@@ -805,6 +826,7 @@ class AgenticInvestigationOrchestrator:
             f"Synthesize a clear, evidence-grounded answer to the investigator's question:"
         )
 
+        synthesis_available = True
         try:
             llm_gen = self.ollama_client.generate(
                 prompt=user_synthesis_prompt,
@@ -813,6 +835,7 @@ class AgenticInvestigationOrchestrator:
             )
             raw_ans = llm_gen.get("response", "").strip()
         except OllamaUnavailableError:
+            synthesis_available = False
             raw_ans = "Tool execution completed, but Ollama synthesis failed due to client error."
 
         final_status = "CONFLICTED" if is_conflicted else ("HUMAN_REVIEW_REQUIRED" if requires_human_review else "COMPLETED")
@@ -830,7 +853,7 @@ class AgenticInvestigationOrchestrator:
         # Guardrails & Answer Formatting Enforcement
         if is_guilt_query:
             raw_ans = (
-                "DFAP strictly refrains from making legal determinations of guilt, criminal liability, or intent. "
+                "TRINETRA strictly refrains from making legal determinations of guilt, criminal liability, or intent. "
                 "The system provides empirical, provenance-bound anomaly scores and evidential conflict intelligence "
                 "for human corroboration only. Evidential findings do not establish criminal culpability."
             )
@@ -878,8 +901,22 @@ class AgenticInvestigationOrchestrator:
             uncertainties.append(f"Substantive evidential disagreement between {conflicting_pair_str or 'observed domains'}.")
 
         limitations = [
-            "Strict Non-Culpability: Mathematical baseline divergence and anomaly scores do not establish guilt or intent."
+            "Strict Non-Culpability: Mathematical baseline divergence and anomaly scores do not establish guilt or intent.",
+            "Model prose is unverified synthesis; tool-bound claims are separate and require human source review."
         ]
+
+        # Valid citations do not independently verify free-form generated prose.
+        # Keep the authoritative answer grounded in executed tool summaries.
+        if not is_guilt_query:
+            supported = [r.output_summary for r in tool_records if r.result_status == "SUCCESS"]
+            raw_ans = "\n".join(supported) if supported else "INSUFFICIENT_EVIDENCE: No successful authoritative tool output."
+            if is_conflicted:
+                raw_ans = f"CONFLICTED: {conflicting_pair_str}. Human review required.\n" + raw_ans
+            if not synthesis_available:
+                raw_ans = "Local model synthesis unavailable. Deterministic tool results follow.\n" + raw_ans
+        if not all_evidence_refs:
+            requires_human_review = True
+            uncertainties.append("No supporting evidence references were returned.")
 
         # Determine Final Status
         final_status = "CONFLICTED" if is_conflicted else ("HUMAN_REVIEW_REQUIRED" if requires_human_review else "COMPLETED")
@@ -898,7 +935,7 @@ class AgenticInvestigationOrchestrator:
             limitations=limitations,
             next_actions=next_actions,
             requires_human_review=requires_human_review,
-            audit_verifiable=True,
+            audit_verifiable=bool(all_evidence_refs) and all(r.result_status == "SUCCESS" for r in tool_records),
             question=question,
             case_id=res_case,
             entity_id=res_ent,

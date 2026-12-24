@@ -131,11 +131,10 @@ class AnomalyEngine:
             e_financial = financial_df[financial_df["entity_id"] == entity_id] if not financial_df.empty and "entity_id" in financial_df.columns else pd.DataFrame()
             e_social = social_df[social_df["entity_id"] == entity_id] if not social_df.empty and "entity_id" in social_df.columns else pd.DataFrame()
             raw_id = entity_raw_map.get(entity_id, entity_id) if "entity_raw_map" in locals() else entity_id
+            aliases = [entity_id] + (raw_id if isinstance(raw_id, list) else [raw_id])
             e_events = canonical_events_df[
-                (canonical_events_df["actor_id"] == entity_id) |
-                (canonical_events_df["actor_id"] == raw_id) |
-                (canonical_events_df["target_id"] == entity_id) |
-                (canonical_events_df["target_id"] == raw_id)
+                canonical_events_df["actor_id"].isin(aliases) |
+                canonical_events_df["target_id"].isin(aliases)
             ] if not canonical_events_df.empty and "actor_id" in canonical_events_df.columns else pd.DataFrame()
 
             # Collect evidence refs

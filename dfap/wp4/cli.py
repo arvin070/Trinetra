@@ -294,7 +294,7 @@ def handle_m13_command(
     try:
         if cmd == "help":
             return "\n".join([
-                "DFAP M13 INVESTIGATION COMMANDS",
+                "TRINETRA M13 INVESTIGATION COMMANDS",
                 "search entity <query>",
                 "search ip <query>",
                 "search wallet <query>",
@@ -1274,7 +1274,7 @@ def run_interactive_console(service: WP4Service, initial_scenario: str = "escala
             arg = parts[1] if len(parts) > 1 else ""
 
             if cmd in ("exit", "quit", "q"):
-                print("Exiting DFAP Investigation Console.")
+                print("Exiting TRINETRA Investigation Console.")
                 break
 
             elif cmd in ("help", "?"):

@@ -1,0 +1,188 @@
+"""Centralized TRINETRA configuration read from environment variables.
+
+``TRINETRA_*`` variables take precedence; the historical ``DFAP_*`` names are
+accepted as fallbacks so existing deployments keep working. Secrets are never
+given defaults, never printed by ``repr`` and never written to logs.
+"""
+from __future__ import annotations
+
+import os
+import threading
+from dataclasses import dataclass, field, fields
+from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from dfap.trinetra.errors import ConfigurationError
+
+_TRUE = {"1", "true", "yes", "on"}
+_FALSE = {"0", "false", "no", "off", ""}
+
+
+def _env(name: str, legacy: str | None = None, default: str | None = None) -> str | None:
+    value = os.environ.get(f"TRINETRA_{name}")
+    if value is None and legacy:
+        value = os.environ.get(legacy)
+    return default if value is None else value
+
+
+def _bool(name, legacy=None, default="false") -> bool:
+    raw = (_env(name, legacy, default) or "").strip().lower()
+    if raw in _TRUE:
+        return True
+    if raw in _FALSE:
+        return False
+    raise ConfigurationError(f"TRINETRA_{name} must be a boolean")
+
+
+def _int(name, default, low, high, legacy=None) -> int:
+    raw = _env(name, legacy, str(default))
+    try:
+        value = int(str(raw).strip())
+    except ValueError:
+        raise ConfigurationError(f"TRINETRA_{name} must be an integer") from None
+    if not low <= value <= high:
+        raise ConfigurationError(f"TRINETRA_{name} must be between {low} and {high}")
+    return value
+
+
+def _float(name, default, low, high) -> float:
+    raw = _env(name, None, str(default))
+    try:
+        value = float(str(raw).strip())
+    except ValueError:
+        raise ConfigurationError(f"TRINETRA_{name} must be a number") from None
+    if not low <= value <= high:
+        raise ConfigurationError(f"TRINETRA_{name} must be between {low} and {high}")
+    return value
+
+
+@dataclass(frozen=True)
+class TrinetraSettings:
+    data_dir: Path = Path("data/trinetra")
+    database_path: Path = Path("data/trinetra/trinetra.sqlite3")
+    log_level: str = "INFO"
+    log_format: str = "json"
+    demo_mode: bool = False
+    allowed_origins: tuple[str, ...] = ()
+    # Upload and parsing limits (laptop profile).
+    max_upload_bytes: int = 25 * 1024 * 1024
+    max_records_per_source: int = 250_000
+    max_columns: int = 256
+    max_xlsx_uncompressed_bytes: int = 200 * 1024 * 1024
+    ingest_workers: int = 2
+    ingest_queue_size: int = 16
+    quarantine_malformed_ratio: float = 0.5
+    default_source_timezone: str | None = None
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    # Orchestration (M04) limits.
+    orchestration_workers: int = 2
+    orchestration_queue_size: int = 64
+    max_active_workflows: int = 16
+    max_active_workflows_per_case: int = 4
+    max_tasks_per_workflow: int = 50
+    task_timeout_seconds: float = 300.0
+    workflow_timeout_seconds: float = 3600.0
+    max_task_attempts: int = 3
+    retry_backoff_seconds: float = 1.0
+    max_agent_output_bytes: int = 4 * 1024 * 1024
+    approval_ttl_hours: int = 72
+    context_retention_days: int = 365
+    api_rate_per_minute: int = 120
+    # Model abstraction layer: no model name is built in; local only unless approved.
+    local_model_name: str | None = None
+    model_timeout_seconds: float = 60.0
+    approved_external_model_providers: tuple[str, ...] = ()
+    # Secret: supplied only through the environment / secret manager.
+    audit_key: bytes | None = field(default=None, repr=False)
+
+    def require_audit_key(self) -> bytes:
+        if not self.audit_key or len(self.audit_key) < 32:
+            raise ConfigurationError("TRINETRA_AUDIT_KEY (>=32 bytes) is required")
+        return self.audit_key
+
+    def public_dict(self) -> dict:
+        """Configuration safe to show operators: secrets are reported only as present/absent."""
+        out = {}
+        for item in fields(self):
+            value = getattr(self, item.name)
+            if item.name == "audit_key":
+                out["audit_key_configured"] = value is not None
+                continue
+            out[item.name] = str(value) if isinstance(value, Path) else value
+        return out
+
+    @classmethod
+    def from_env(cls) -> "TrinetraSettings":
+        data_dir = Path(_env("DATA_DIR", default="data/trinetra"))
+        level = (_env("LOG_LEVEL", default="INFO") or "INFO").upper()
+        if level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
+            raise ConfigurationError("TRINETRA_LOG_LEVEL is invalid")
+        fmt = (_env("LOG_FORMAT", default="json") or "json").lower()
+        if fmt not in {"json", "text"}:
+            raise ConfigurationError("TRINETRA_LOG_FORMAT must be json or text")
+        tz = _env("DEFAULT_SOURCE_TIMEZONE")
+        if tz:
+            try:
+                ZoneInfo(tz)
+            except (ZoneInfoNotFoundError, ValueError):
+                raise ConfigurationError("TRINETRA_DEFAULT_SOURCE_TIMEZONE is not a known zone") from None
+        key = _env("AUDIT_KEY")
+        origins = tuple(o.strip() for o in (_env("ALLOWED_ORIGINS", "DFAP_ALLOWED_ORIGINS", "") or "").split(",")
+                        if o.strip())
+        if "*" in origins:
+            raise ConfigurationError("Wildcard CORS origins are not permitted")
+        return cls(
+            data_dir=data_dir,
+            database_path=Path(_env("DATABASE_PATH", default=str(data_dir / "trinetra.sqlite3"))),
+            log_level=level, log_format=fmt,
+            demo_mode=_bool("DEMO_MODE", "DFAP_DEMO_MODE"),
+            allowed_origins=origins,
+            max_upload_bytes=_int("MAX_UPLOAD_BYTES", 25 * 1024 * 1024, 1, 512 * 1024 * 1024),
+            max_records_per_source=_int("MAX_RECORDS_PER_SOURCE", 250_000, 1, 5_000_000),
+            max_columns=_int("MAX_COLUMNS", 256, 1, 4096),
+            max_xlsx_uncompressed_bytes=_int("MAX_XLSX_UNCOMPRESSED_BYTES", 200 * 1024 * 1024,
+                                             1, 2 * 1024 * 1024 * 1024),
+            ingest_workers=_int("INGEST_WORKERS", 2, 1, 16),
+            ingest_queue_size=_int("INGEST_QUEUE_SIZE", 16, 1, 1024),
+            quarantine_malformed_ratio=_float("QUARANTINE_MALFORMED_RATIO", 0.5, 0.0, 1.0),
+            default_source_timezone=tz,
+            ollama_base_url=_env("OLLAMA_BASE_URL", "OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
+            orchestration_workers=_int("ORCHESTRATION_WORKERS", 2, 1, 32),
+            orchestration_queue_size=_int("ORCHESTRATION_QUEUE_SIZE", 64, 1, 10_000),
+            max_active_workflows=_int("MAX_ACTIVE_WORKFLOWS", 16, 1, 1000),
+            max_active_workflows_per_case=_int("MAX_ACTIVE_WORKFLOWS_PER_CASE", 4, 1, 100),
+            max_tasks_per_workflow=_int("MAX_TASKS_PER_WORKFLOW", 50, 1, 500),
+            task_timeout_seconds=_float("TASK_TIMEOUT_SECONDS", 300.0, 0.01, 86_400.0),
+            workflow_timeout_seconds=_float("WORKFLOW_TIMEOUT_SECONDS", 3600.0, 0.1, 604_800.0),
+            max_task_attempts=_int("MAX_TASK_ATTEMPTS", 3, 1, 10),
+            retry_backoff_seconds=_float("RETRY_BACKOFF_SECONDS", 1.0, 0.0, 3600.0),
+            max_agent_output_bytes=_int("MAX_AGENT_OUTPUT_BYTES", 4 * 1024 * 1024, 1024, 256 * 1024 * 1024),
+            approval_ttl_hours=_int("APPROVAL_TTL_HOURS", 72, 1, 24 * 90),
+            context_retention_days=_int("CONTEXT_RETENTION_DAYS", 365, 1, 36_500),
+            api_rate_per_minute=_int("API_RATE_PER_MINUTE", 120, 1, 100_000),
+            local_model_name=_env("LOCAL_MODEL", "OLLAMA_MODEL"),
+            model_timeout_seconds=_float("MODEL_TIMEOUT_SECONDS", 60.0, 0.1, 3600.0),
+            approved_external_model_providers=tuple(
+                p.strip() for p in (_env("APPROVED_EXTERNAL_MODEL_PROVIDERS", default="") or "").split(",")
+                if p.strip()),
+            audit_key=key.encode() if key else None,
+        )
+
+
+_lock = threading.Lock()
+_settings: TrinetraSettings | None = None
+
+
+def get_settings() -> TrinetraSettings:
+    global _settings
+    with _lock:
+        if _settings is None:
+            _settings = TrinetraSettings.from_env()
+        return _settings
+
+
+def reset_settings() -> None:
+    """Forget cached settings (tests and configuration reloads)."""
+    global _settings
+    with _lock:
+        _settings = None

@@ -2,9 +2,8 @@ const { Server } = require('socket.io');
 const cloudDataService = require('../backend/cloudDataService');
 
 module.exports = function(server) {
-    const io = new Server(server, {
-        cors: { origin: '*' }
-    });
+    // Same-origin only: the Command Centre gateway serves the page and this socket from one origin.
+    const io = new Server(server);
 
     // Initialize the cloud data service with the io instance
     cloudDataService.init(io);

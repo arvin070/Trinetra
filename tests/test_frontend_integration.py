@@ -14,17 +14,24 @@ CASE_ID = "CASE-DFAP-4DOMAIN-001"
 ENTITY_ID = "ENT_DFAP_4DOM_001"
 
 
+@pytest.fixture(autouse=True)
+def explicit_synthetic_demo(monkeypatch):
+    """These endpoint tests exercise the labelled research demo, not production auth."""
+    monkeypatch.setenv("DFAP_DEMO_MODE", "true")
+
+
 def test_root_and_static_mounting():
     """Verify frontend index.html and static files are served properly."""
     res = client.get("/")
     assert res.status_code == 200
-    assert "DFAP" in res.text
+    assert "TRINETRA" in res.text and "<title>TRINETRA" in res.text
+    assert "CASE-DFAP-4DOMAIN-001" in res.text  # legacy case identifiers are preserved
     assert "data-target=\"dashboard\"" in res.text
 
     # Check app.js is retrievable
     res_js = client.get("/static/app.js")
     assert res_js.status_code == 200
-    assert "DFAP Investigation Workspace" in res_js.text
+    assert "TRINETRA Investigation Workspace" in res_js.text
 
 
 def test_system_health():
@@ -245,7 +252,7 @@ def test_ldrm_gateway_lifecycle():
     res = client.get("/api/v1/ldrm/requests")
     assert res.status_code == 200
     reqs = res.json().get("requests", [])
-    assert len(reqs) > 0
+    assert isinstance(reqs, list)  # A read must not invent an example request.
 
     # Create new request
     res_create = client.post("/api/v1/ldrm/requests", json={

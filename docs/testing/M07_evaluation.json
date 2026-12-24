@@ -1,0 +1,468 @@
+{
+  "cpus": 12,
+  "dataset": "synthetic (dfap.trinetra.behaviour.synthetic): 12 stable, 3 increased (x3 unless stated), 2 decreased (x0.2), 1 sparse, 1 recurring-sequence subject, 16 weeks; change from week 9",
+  "definitions": {
+    "detection_rate": "changed subjects with any change/deviation finding on calls",
+    "false_positive_rate": "stable subjects with any INFERRED change or deviation finding"
+  },
+  "generated_at": "2026-12-23T05:25:51.583269+00:00",
+  "python": "3.13.18",
+  "scenarios": {
+    "clean": {
+      "detection_rate": 1.0,
+      "false_positive_rate": 0.033,
+      "runs": [
+        {
+          "baselines": {
+            "ESTABLISHED": 111,
+            "INSUFFICIENT_DATA": 41
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "findings": 85,
+          "seconds": 0.874,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 126,
+            "INSUFFICIENT_DATA": 26
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.083,
+          "findings": 107,
+          "seconds": 0.869,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 1,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 116,
+            "INSUFFICIENT_DATA": 36
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.083,
+          "findings": 100,
+          "seconds": 0.994,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 1,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 116,
+            "INSUFFICIENT_DATA": 36
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "findings": 100,
+          "seconds": 0.89,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 114,
+            "INSUFFICIENT_DATA": 38
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "findings": 90,
+          "seconds": 0.886,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        }
+      ],
+      "seeds": [
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "sequence_recovered": 5
+    },
+    "missing_weeks_5_6": {
+      "detection_rate": 0.72,
+      "false_positive_rate": 0.017,
+      "runs": [
+        {
+          "baselines": {
+            "ESTABLISHED": 116,
+            "INSUFFICIENT_DATA": 31
+          },
+          "detected_changes": 3,
+          "detection_rate": 0.6,
+          "false_positive_rate": 0.0,
+          "findings": 67,
+          "seconds": 0.774,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 125,
+            "INSUFFICIENT_DATA": 27
+          },
+          "detected_changes": 3,
+          "detection_rate": 0.6,
+          "false_positive_rate": 0.083,
+          "findings": 62,
+          "seconds": 0.844,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 1,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 106,
+            "INSUFFICIENT_DATA": 41
+          },
+          "detected_changes": 4,
+          "detection_rate": 0.8,
+          "false_positive_rate": 0.0,
+          "findings": 64,
+          "seconds": 0.702,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 113,
+            "INSUFFICIENT_DATA": 36
+          },
+          "detected_changes": 3,
+          "detection_rate": 0.6,
+          "false_positive_rate": 0.0,
+          "findings": 69,
+          "seconds": 0.64,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 113,
+            "INSUFFICIENT_DATA": 39
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "findings": 71,
+          "seconds": 0.693,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        }
+      ],
+      "seeds": [
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "sequence_recovered": 5
+    },
+    "second_operator_from_week_9": {
+      "detection_rate": 0.96,
+      "false_positive_rate": 0.017,
+      "runs": [
+        {
+          "baselines": {
+            "ESTABLISHED": 121,
+            "INSUFFICIENT_DATA": 31
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "findings": 150,
+          "seconds": 1.033,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 11,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 116,
+            "INSUFFICIENT_DATA": 36
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.083,
+          "findings": 147,
+          "seconds": 1.071,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 1,
+          "stable_with_uncertain_findings_only": 7,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 119,
+            "INSUFFICIENT_DATA": 33
+          },
+          "detected_changes": 4,
+          "detection_rate": 0.8,
+          "false_positive_rate": 0.0,
+          "findings": 158,
+          "seconds": 1.114,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 11,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 123,
+            "INSUFFICIENT_DATA": 29
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "findings": 184,
+          "seconds": 1.212,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 12,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 118,
+            "INSUFFICIENT_DATA": 34
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "findings": 152,
+          "seconds": 1.148,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 10,
+          "subjects": 19,
+          "true_changes": 5
+        }
+      ],
+      "seeds": [
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "sequence_recovered": 5
+    },
+    "smaller_change_x2": {
+      "detection_rate": 0.96,
+      "false_positive_rate": 0.033,
+      "runs": [
+        {
+          "baselines": {
+            "ESTABLISHED": 113,
+            "INSUFFICIENT_DATA": 39
+          },
+          "detected_changes": 4,
+          "detection_rate": 0.8,
+          "false_positive_rate": 0.0,
+          "findings": 62,
+          "seconds": 0.738,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 131,
+            "INSUFFICIENT_DATA": 21
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.083,
+          "findings": 74,
+          "seconds": 0.848,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 1,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 117,
+            "INSUFFICIENT_DATA": 35
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.083,
+          "findings": 75,
+          "seconds": 0.843,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 1,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 117,
+            "INSUFFICIENT_DATA": 35
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "findings": 66,
+          "seconds": 0.825,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        },
+        {
+          "baselines": {
+            "ESTABLISHED": 112,
+            "INSUFFICIENT_DATA": 40
+          },
+          "detected_changes": 5,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "findings": 65,
+          "seconds": 0.826,
+          "sequence_found_for": [
+            "SEQUENCE"
+          ],
+          "sparse_subjects": 1,
+          "stable_subjects": 12,
+          "stable_with_inferred_change_findings": 0,
+          "stable_with_uncertain_findings_only": 0,
+          "subjects": 19,
+          "true_changes": 5
+        }
+      ],
+      "seeds": [
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "sequence_recovered": 5
+    }
+  }
+}

@@ -14,6 +14,21 @@ class DomainAnalyticsService:
         self.gs = graph_service
         self.g = self.gs.g
         
+    @staticmethod
+    def _event_attributes(event):
+        attributes = json.loads(event['attributes']) if event['attributes'] else {}
+        raw = attributes.get('raw_source_attributes', {})
+        merged = {**raw, **attributes}
+        # M01 retains source field names; reuse the existing validated aliases.
+        for target, aliases in {'duration': ('duration_sec',), 'bytes_out': ('bytes_sent',),
+                                'bytes_in': ('bytes_received',), 'dest_ip': ('dst_ip',)}.items():
+            if target not in merged:
+                for alias in aliases:
+                    if alias in merged:
+                        merged[target] = merged[alias]
+                        break
+        return merged
+
     def _create_feature_row(self, entity_id: str, name: str, val: float, window: str, src: str, refs: List[str]) -> Dict:
         return {
             'entity_id': entity_id,
@@ -38,7 +53,7 @@ class DomainAnalyticsService:
     def m5_telecom_analytics(self, window: str = "ALL") -> pd.DataFrame:
         features = []
         for v in self.g.vs:
-            if v['node_type'] not in ['Person', 'Phone', 'IP']: continue
+            if v['node_type'] == 'Event': continue
             
             # CDR Features
             cdr_events = self._get_entity_events(v.index, 'CDR', ['CALL'])
@@ -55,7 +70,7 @@ class DomainAnalyticsService:
                 directed_in = set()
                 
                 for ev, edge in sorted(cdr_events, key=lambda x: x[0]['epoch_time']):
-                    attrs = json.loads(ev['attributes']) if ev['attributes'] else {}
+                    attrs = self._event_attributes(ev)
                     dur = float(attrs.get('duration', 0.0))
                     durations.append(dur)
                     
@@ -109,7 +124,7 @@ class DomainAnalyticsService:
                 ports = set()
                 
                 for ev, edge in ipdr_events:
-                    attrs = json.loads(ev['attributes']) if ev['attributes'] else {}
+                    attrs = self._event_attributes(ev)
                     bytes_in += int(attrs.get('bytes_in', 0))
                     bytes_out += int(attrs.get('bytes_out', 0))
                     if 'dest_ip' in attrs: target_ips.add(attrs['dest_ip'])
@@ -123,12 +138,12 @@ class DomainAnalyticsService:
                 features.append(self._create_feature_row(v['name'], 'protocol_diversity', len(protocols), window, 'IPDR', refs))
                 features.append(self._create_feature_row(v['name'], 'port_diversity', len(ports), window, 'IPDR', refs))
 
-        return pd.DataFrame(features)
+        return pd.DataFrame(features, columns=["entity_id", "feature_name", "feature_value", "window", "source", "evidence_refs"])
 
     def m6_financial_analytics(self, window: str = "ALL") -> pd.DataFrame:
         features = []
         for v in self.g.vs:
-            if v['node_type'] not in ['Person', 'Account', 'Merchant']: continue
+            if v['node_type'] == 'Event': continue
             bank_events = self._get_entity_events(v.index, 'BANK', ['TRANSACTION'])
             if not bank_events: continue
             
@@ -140,7 +155,7 @@ class DomainAnalyticsService:
             merchants = set()
             
             for ev, edge in bank_events:
-                attrs = json.loads(ev['attributes']) if ev['attributes'] else {}
+                attrs = self._event_attributes(ev)
                 if 'raw_source_attributes' in attrs:
                     attrs = attrs['raw_source_attributes']
                 amt = float(attrs.get('amount', 0.0))
@@ -176,12 +191,12 @@ class DomainAnalyticsService:
             ratio = (received / sent) if sent > 0 else 999999.0
             features.append(self._create_feature_row(v['name'], 'inflow_outflow_ratio', ratio, window, 'BANK', refs))
             
-        return pd.DataFrame(features)
+        return pd.DataFrame(features, columns=["entity_id", "feature_name", "feature_value", "window", "source", "evidence_refs"])
 
     def m7_social_analytics(self, window: str = "ALL") -> pd.DataFrame:
         features = []
         for v in self.g.vs:
-            if v['node_type'] not in ['Person', 'SocialAccount']: continue
+            if v['node_type'] == 'Event': continue
             soc_events = self._get_entity_events(v.index, 'SOCIAL', ['SOCIAL'])
             if not soc_events: continue
             
@@ -195,7 +210,7 @@ class DomainAnalyticsService:
             features.append(self._create_feature_row(v['name'], 'activity_frequency', len(soc_events), window, 'SOCIAL', refs))
             features.append(self._create_feature_row(v['name'], 'interaction_count', interactions, window, 'SOCIAL', refs))
             # Topic shift / community membership default to missing (0.0) as text isn't provided
-        return pd.DataFrame(features)
+        return pd.DataFrame(features, columns=["entity_id", "feature_name", "feature_value", "window", "source", "evidence_refs"])
 
     def extract_graph_features(self, window: str = "ALL") -> pd.DataFrame:
         features = []
@@ -262,7 +277,7 @@ class DomainAnalyticsService:
                 # 3. weighted_degree
                 w_deg = 0.0
                 for ev, edge in tx_events:
-                    attrs = json.loads(ev['attributes']) if ev['attributes'] else {}
+                    attrs = self._event_attributes(ev)
                     if 'raw_source_attributes' in attrs:
                         attrs = attrs['raw_source_attributes']
                     amt = float(attrs.get('amount', 0.0))
@@ -279,4 +294,4 @@ class DomainAnalyticsService:
                             reachable.add(n2)
                 features.append(self._create_feature_row(name, 'transaction_path_features', len(reachable), window, 'GRAPH', tx_refs))
                 
-        return pd.DataFrame(features)
+        return pd.DataFrame(features, columns=["entity_id", "feature_name", "feature_value", "window", "source", "evidence_refs"])

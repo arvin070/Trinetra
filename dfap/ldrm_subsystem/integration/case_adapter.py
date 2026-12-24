@@ -75,6 +75,10 @@ class MockCaseAdapter(CaseAdapter):
         }
         self._case_requests: Dict[str, List[str]] = {}
 
+    def list_case_ids(self) -> List[str]:
+        """Known case ids (used by the TRINETRA Command Centre to list a user's cases)."""
+        return sorted(self._cases)
+
     def get_case(self, case_id: str) -> Optional[CaseContext]:
         if case_id not in self._cases and case_id.startswith("CASE-") and "CLOSED" not in case_id:
             self._cases[case_id] = CaseContext(

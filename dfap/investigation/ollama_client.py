@@ -133,6 +133,8 @@ class OllamaClient:
             payload["system"] = system
         if max_tokens is not None:
             payload["options"]["num_predict"] = int(max_tokens)
+        else:
+            payload["options"]["num_predict"] = 512
         if format_json:
             payload["format"] = "json"
 
@@ -158,6 +160,8 @@ class OllamaClient:
             raise OllamaUnavailableError(
                 f"Failed to connect to local Ollama at {self.base_url}: {e.reason}"
             )
+        except (TimeoutError, OSError) as e:
+            raise OllamaUnavailableError("Local Ollama generation timed out or failed") from e
 
         raw_response = result.get("response", "")
         # Clean any <think> tags if model embedded thinking in response text

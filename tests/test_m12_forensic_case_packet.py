@@ -117,7 +117,7 @@ def test_deterministic_export_json_and_markdown(workspace_with_forensic_case, tm
     # Verify Markdown content
     with open(export_res["markdown_path"], "r", encoding="utf-8") as f:
         md_text = f.read()
-    assert f"# DFAP Forensic Case Dossier: {FORENSIC_DEMO_CASE_ID}" in md_text
+    assert f"# TRINETRA Forensic Case Dossier: {FORENSIC_DEMO_CASE_ID}" in md_text
     assert "STATUS: CONFLICTED — Material Evidential Disagreement Detected" in md_text
     assert "CLAIM ──▶ FINDING ──▶ EVIDENCE ──▶ CANONICAL EVENT ──▶ SOURCE RECORD ──▶ PROVENANCE" in md_text
     assert "RECORD_FIN_SRC_001" in md_text

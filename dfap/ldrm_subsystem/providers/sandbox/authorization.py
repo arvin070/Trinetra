@@ -69,7 +69,7 @@ class SandboxAuthorization:
     max_response_bytes: int = 10 * 1024 * 1024
     request_timeout_seconds: float = 30.0
 
-    status: SandboxAuthorizationStatus = St.PENDING
+    status: St = St.PENDING
     authorized_by: str = ''
     authorized_at: datetime = field(default_factory=utc_now)
     expires_at: Optional[datetime] = None

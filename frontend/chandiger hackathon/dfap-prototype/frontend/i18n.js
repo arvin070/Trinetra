@@ -1,11 +1,11 @@
 const translations = {
     en: {
-        login_title: "DFAP CORE ACCESS",
+        login_title: "TRINETRA CORE ACCESS",
         login_subtitle: "SECURE INTELLIGENCE PLATFORM",
         login_username: "Operator ID",
         login_password: "Encryption Key",
         login_button: "INITIALIZE SESSION",
-        nav_title: "DFAP NEXUS",
+        nav_title: "TRINETRA NEXUS",
         nav_role: "Role: Senior Analyst",
         lang_selector: "🌐 Language",
         theme_selector: "🎨 Theme",
@@ -91,12 +91,12 @@ const translations = {
         btn_expand_details: "View Vector Details"
     },
     pa: {
-        login_title: "DFAP ਕੋਰ ਪਹੁੰਚ",
+        login_title: "TRINETRA ਕੋਰ ਪਹੁੰਚ",
         login_subtitle: "ਸੁਰੱਖਿਅਤ ਖੁਫੀਆ ਪਲੇਟਫਾਰਮ",
         login_username: "ਆਪਰੇਟਰ ID",
         login_password: "ਇਨਕ੍ਰਿਪਸ਼ਨ ਕੁੰਜੀ",
         login_button: "ਸੈਸ਼ਨ ਸ਼ੁਰੂ ਕਰੋ",
-        nav_title: "DFAP ਨੈਕਸਸ",
+        nav_title: "TRINETRA ਨੈਕਸਸ",
         nav_role: "ਭੂਮਿਕਾ: ਸੀਨੀਅਰ ਵਿਸ਼ਲੇਸ਼ਕ",
         lang_selector: "🌐 ਭਾਸ਼ਾ",
         theme_selector: "🎨 ਥੀਮ",
@@ -172,12 +172,12 @@ const translations = {
         btn_expand_details: "ਵੈਕਟਰ ਵੇਰਵੇ ਦੇਖੋ"
     },
     hi: {
-        login_title: "DFAP कोर एक्सेस",
+        login_title: "TRINETRA कोर एक्सेस",
         login_subtitle: "सुरक्षित खुफिया प्लेटफॉर्म",
         login_username: "ऑपरेटर ID",
         login_password: "एन्क्रिप्शन कुंजी",
         login_button: "सत्र प्रारंभ करें",
-        nav_title: "DFAP नेक्सस",
+        nav_title: "TRINETRA नेक्सस",
         nav_role: "भूमिका: वरिष्ठ विश्लेषक",
         lang_selector: "🌐 भाषा",
         theme_selector: "🎨 थीम",

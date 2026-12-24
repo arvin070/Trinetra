@@ -1,0 +1,380 @@
+[
+  {
+    "path": "/api/v1/workspace/overview",
+    "method": "GET",
+    "operation_id": "get_workspace_overview_api_v1_workspace_overview_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/cases",
+    "method": "GET",
+    "operation_id": "list_cases_api_v1_cases_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/cases/{case_id}",
+    "method": "GET",
+    "operation_id": "get_case_detail_api_v1_cases__case_id__get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/cases/create",
+    "method": "POST",
+    "operation_id": "create_case_api_v1_cases_create_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/entity/search",
+    "method": "POST",
+    "operation_id": "search_entities_api_v1_entity_search_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/entity/search",
+    "method": "GET",
+    "operation_id": "search_entities_get_api_v1_entity_search_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/entities/{entity_id}/dossier",
+    "method": "GET",
+    "operation_id": "get_entity_dossier_api_v1_entities__entity_id__dossier_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/timeline",
+    "method": "GET",
+    "operation_id": "get_unified_timeline_api_v1_timeline_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/evidence",
+    "method": "GET",
+    "operation_id": "list_cross_domain_evidence_api_v1_evidence_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/graph",
+    "method": "GET",
+    "operation_id": "get_knowledge_graph_api_v1_graph_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/graph/path",
+    "method": "GET",
+    "operation_id": "get_graph_path_api_v1_graph_path_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/behavior",
+    "method": "GET",
+    "operation_id": "get_behavior_and_anomaly_api_v1_behavior_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/explain/{finding_id}",
+    "method": "GET",
+    "operation_id": "get_finding_explanation_api_v1_explain__finding_id__get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/temporal",
+    "method": "GET",
+    "operation_id": "get_temporal_intelligence_api_v1_temporal_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/conflict/{case_id}",
+    "method": "GET",
+    "operation_id": "get_evidential_conflict_api_v1_conflict__case_id__get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/risk/{case_id}",
+    "method": "GET",
+    "operation_id": "get_case_risk_api_v1_risk__case_id__get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/graphml",
+    "method": "GET",
+    "operation_id": "get_graph_ml_benchmarks_api_v1_graphml_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/graphml/predict",
+    "method": "POST",
+    "operation_id": "predict_link_api_v1_graphml_predict_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/forensic/{case_id}",
+    "method": "GET",
+    "operation_id": "get_forensic_packet_api_v1_forensic__case_id__get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/forensic/{case_id}/markdown",
+    "method": "GET",
+    "operation_id": "get_forensic_packet_markdown_api_v1_forensic__case_id__markdown_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/narrative/generate",
+    "method": "POST",
+    "operation_id": "generate_narrative_api_v1_narrative_generate_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/narrative/generate",
+    "method": "GET",
+    "operation_id": "generate_narrative_get_api_v1_narrative_generate_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/copilot/investigate",
+    "method": "POST",
+    "operation_id": "copilot_investigate_api_v1_copilot_investigate_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/ldrm/requests",
+    "method": "GET",
+    "operation_id": "list_ldrm_requests_api_v1_ldrm_requests_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/ldrm/requests",
+    "method": "POST",
+    "operation_id": "create_ldrm_request_api_v1_ldrm_requests_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/ldrm/providers",
+    "method": "GET",
+    "operation_id": "list_ldrm_providers_api_v1_ldrm_providers_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/ldrm/requests/create",
+    "method": "POST",
+    "operation_id": "create_ldrm_request_api_v1_ldrm_requests_create_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/ldrm/advance-lifecycle",
+    "method": "POST",
+    "operation_id": "advance_ldrm_lifecycle_post_api_v1_ldrm_advance_lifecycle_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/ldrm/requests/{request_id}/advance-lifecycle",
+    "method": "POST",
+    "operation_id": "advance_ldrm_lifecycle_api_v1_ldrm_requests__request_id__advance_lifecycle_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/provenance/chain",
+    "method": "GET",
+    "operation_id": "get_provenance_chain_api_v1_provenance_chain_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/decision-log",
+    "method": "GET",
+    "operation_id": "get_decision_log_api_v1_decision_log_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/decision-log/record",
+    "method": "POST",
+    "operation_id": "record_decision_api_v1_decision_log_record_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/translate",
+    "method": "POST",
+    "operation_id": "translate_investigation_text_api_v1_translate_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/system-health",
+    "method": "GET",
+    "operation_id": "get_system_health_api_v1_system_health_get",
+    "security": []
+  },
+  {
+    "path": "/api",
+    "method": "GET",
+    "operation_id": "read_root_api_get",
+    "security": []
+  },
+  {
+    "path": "/",
+    "method": "GET",
+    "operation_id": "serve_frontend_root__get",
+    "security": []
+  },
+  {
+    "path": "/",
+    "method": "HEAD",
+    "operation_id": "serve_frontend_root__get",
+    "security": []
+  },
+  {
+    "path": "/index.html",
+    "method": "GET",
+    "operation_id": "serve_frontend_index_index_html_get",
+    "security": []
+  },
+  {
+    "path": "/index.html",
+    "method": "HEAD",
+    "operation_id": "serve_frontend_index_index_html_get",
+    "security": []
+  },
+  {
+    "path": "/style.css",
+    "method": "GET",
+    "operation_id": "serve_root_style_style_css_get",
+    "security": []
+  },
+  {
+    "path": "/style.css",
+    "method": "HEAD",
+    "operation_id": "serve_root_style_style_css_get",
+    "security": []
+  },
+  {
+    "path": "/app.js",
+    "method": "GET",
+    "operation_id": "serve_root_app_app_js_get",
+    "security": []
+  },
+  {
+    "path": "/app.js",
+    "method": "HEAD",
+    "operation_id": "serve_root_app_app_js_get",
+    "security": []
+  },
+  {
+    "path": "/i18n.js",
+    "method": "GET",
+    "operation_id": "serve_root_i18n_i18n_js_get",
+    "security": []
+  },
+  {
+    "path": "/i18n.js",
+    "method": "HEAD",
+    "operation_id": "serve_root_i18n_i18n_js_get",
+    "security": []
+  },
+  {
+    "path": "/3d-force-graph.min.js",
+    "method": "GET",
+    "operation_id": "serve_3d_force_graph_3d_force_graph_min_js_get",
+    "security": []
+  },
+  {
+    "path": "/3d-force-graph.min.js",
+    "method": "HEAD",
+    "operation_id": "serve_3d_force_graph_3d_force_graph_min_js_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/health",
+    "method": "GET",
+    "operation_id": "health_check_api_v1_health_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/ingest",
+    "method": "POST",
+    "operation_id": "trigger_ingestion_api_v1_ingest_post",
+    "security": []
+  },
+  {
+    "path": "/api/v1/entities",
+    "method": "GET",
+    "operation_id": "get_resolved_entities_api_v1_entities_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/events",
+    "method": "GET",
+    "operation_id": "get_canonical_events_api_v1_events_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/provenance",
+    "method": "GET",
+    "operation_id": "get_provenance_ledger_api_v1_provenance_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/matches",
+    "method": "GET",
+    "operation_id": "get_entity_matches_api_v1_matches_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/manifest",
+    "method": "GET",
+    "operation_id": "get_pipeline_manifest_api_v1_manifest_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/wp4/integrity",
+    "method": "GET",
+    "operation_id": "wp4_verify_integrity_api_v1_wp4_integrity_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/findings",
+    "method": "GET",
+    "operation_id": "list_findings_api_v1_findings_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/findings/{finding_id}",
+    "method": "GET",
+    "operation_id": "get_finding_api_v1_findings__finding_id__get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/findings/{finding_id}/evidence",
+    "method": "GET",
+    "operation_id": "get_evidence_chain_api_v1_findings__finding_id__evidence_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/timeline/{entity_id}",
+    "method": "GET",
+    "operation_id": "get_timeline_api_v1_timeline__entity_id__get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/subgraph/{entity_id}",
+    "method": "GET",
+    "operation_id": "get_subgraph_api_v1_subgraph__entity_id__get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/subgraph/{entity_id}/cytoscape",
+    "method": "GET",
+    "operation_id": "get_cytoscape_subgraph_api_v1_subgraph__entity_id__cytoscape_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/workspace",
+    "method": "GET",
+    "operation_id": "get_workspace_state_api_v1_workspace_get",
+    "security": []
+  },
+  {
+    "path": "/api/v1/workspace",
+    "method": "POST",
+    "operation_id": "update_workspace_state_api_v1_workspace_post",
+    "security": []
+  }
+]

@@ -42,7 +42,7 @@ def normalize_language_code(code: str) -> str:
     clean = code.strip().lower().replace("_", "-")
     if clean not in SUPPORTED_LANGUAGES:
         raise ValueError(
-            f"Unsupported language code '{code}'. DFAP Feature 5 strictly supports English ('en', 'en-IN'), "
+            f"Unsupported language code '{code}'. TRINETRA Feature 5 strictly supports English ('en', 'en-IN'), "
             f"Hindi ('hi', 'hi-IN'), and Punjabi ('pa', 'pa-IN')."
         )
     if clean in ("hi", "hi-in"):

@@ -3,7 +3,7 @@
 # Scope: M13 Investigation Workspace State Manager
 
 import json
-from typing import Dict, List, Optional, Any, Tuple
+from typing import Dict, List, Optional, Any, Tuple, Set
 from dateutil.parser import isoparse
 from dfap.wp4.contracts import (
     WorkspaceState,

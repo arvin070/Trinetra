@@ -15,6 +15,7 @@ from dateutil.parser import isoparse
 import duckdb
 import igraph as ig
 import pandas as pd
+from dfap.schemas import resolved_identifiers
 
 logger = logging.getLogger(__name__)
 
@@ -123,6 +124,10 @@ class PersistentGraphBackend(GraphStateBackend):
         self._init_db()
 
     def _init_db(self):
+        # The persistent backend and checkpoint API promise WAL semantics.
+        # Keep FULL durability; do not trade evidence durability for throughput.
+        self.conn.execute("PRAGMA journal_mode=WAL")
+        self.conn.execute("PRAGMA synchronous=FULL")
         with self.conn:
             self.conn.execute("""
                 CREATE TABLE IF NOT EXISTS graph_nodes (
@@ -296,9 +301,10 @@ class DFAPGraphService:
     def load_graph_from_parquet(self, events_path: str, entities_path: str):
         logger.info(f"Loading M4 Graph from {events_path} and {entities_path}")
         con = duckdb.connect(database=':memory:')
-        con.execute(f"CREATE TABLE events AS SELECT * FROM read_parquet('{events_path}')")
-        con.execute(f"CREATE TABLE entities AS SELECT * FROM read_parquet('{entities_path}')")
+        con.execute("CREATE TABLE events AS SELECT * FROM read_parquet(?)", [str(events_path)])
+        con.execute("CREATE TABLE entities AS SELECT * FROM read_parquet(?)", [str(entities_path)])
         self._build_graph_from_duckdb(con)
+        con.close()
 
     def load_graph_from_dataframes(self, events_df: pd.DataFrame, entities_df: pd.DataFrame):
         con = duckdb.connect(database=':memory:')
@@ -307,8 +313,14 @@ class DFAPGraphService:
         con.execute("CREATE TABLE events AS SELECT * FROM df_events_view")
         con.execute("CREATE TABLE entities AS SELECT * FROM df_entities_view")
         self._build_graph_from_duckdb(con)
+        con.close()
 
     def _build_graph_from_duckdb(self, con: duckdb.DuckDBPyConnection):
+        alias_rows = []
+        for row in con.execute("SELECT * FROM entities").df().to_dict("records"):
+            alias_rows.extend({"canonical_entity_id": row["canonical_entity_id"], "raw_identifier": alias}
+                              for alias in resolved_identifiers(row))
+        con.register("entity_aliases", pd.DataFrame(alias_rows, columns=["canonical_entity_id", "raw_identifier"]))
         entities_df = con.execute("""
             SELECT DISTINCT canonical_entity_id, identifier_type, match_status
             FROM entities
@@ -352,11 +364,11 @@ class DFAPGraphService:
 
         actor_edges = con.execute("""
             SELECT ent.canonical_entity_id, evt.event_id, evt.timestamp, evt.event_type
-            FROM events evt JOIN entities ent ON evt.actor_id = ent.raw_identifier
+            FROM events evt JOIN entity_aliases ent ON evt.actor_id = ent.raw_identifier
         """).df()
         target_edges = con.execute("""
             SELECT ent.canonical_entity_id, evt.event_id, evt.timestamp, evt.event_type
-            FROM events evt JOIN entities ent ON evt.target_id = ent.raw_identifier
+            FROM events evt JOIN entity_aliases ent ON evt.target_id = ent.raw_identifier
         """).df()
 
         def get_rel(etype, role):
@@ -385,8 +397,8 @@ class DFAPGraphService:
         ip_sessions = con.execute("""
             SELECT evt.event_id, ent_a.canonical_entity_id as actor_eid, ent_t.canonical_entity_id as target_eid, evt.timestamp
             FROM events evt
-            JOIN entities ent_a ON evt.actor_id = ent_a.raw_identifier
-            JOIN entities ent_t ON evt.target_id = ent_t.raw_identifier
+            JOIN entity_aliases ent_a ON evt.actor_id = ent_a.raw_identifier
+            JOIN entity_aliases ent_t ON evt.target_id = ent_t.raw_identifier
             WHERE evt.event_type = 'IP_SESSION'
         """).df()
         for _, row in ip_sessions.iterrows():

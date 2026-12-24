@@ -11,7 +11,7 @@ from dfap.schemas import IngestionRequest, IngestionResponse
 from dfap.pipeline import DFAPPipeline
 
 app = FastAPI(
-    title="DFAP WP1 - Data & Entity Research API Interface",
+    title="TRINETRA Legacy Research API (DFAP WP1 - Data & Entity Research)",
     description="Research interface for DFAP WP1 execution, contract inspection, and audit ledger retrieval.",
     version="1.0.0"
 )
@@ -19,17 +19,34 @@ app = FastAPI(
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from fastapi.responses import JSONResponse
 from dfap.api_workspace import workspace_router
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[origin.strip() for origin in os.getenv("DFAP_ALLOWED_ORIGINS", "").split(",") if origin.strip()],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 app.include_router(workspace_router)
+
+
+@app.middleware("http")
+async def require_explicit_research_demo(request, call_next):
+    """Legacy routes seed fixtures and assume demo officers, never production auth."""
+    if request.url.path.startswith("/api/v1/") and request.url.path != "/api/v1/health":
+        if os.getenv("DFAP_DEMO_MODE", "false").lower() not in {"true", "1", "yes"}:
+            return JSONResponse(status_code=503, content={
+                "detail": "Legacy research API disabled. Use an isolated synthetic workspace with DFAP_DEMO_MODE=true.",
+                "mode": "DISABLED", "production_ready": False,
+            })
+        response = await call_next(request)
+        response.headers["X-DFAP-Evidence-Mode"] = "SYNTHETIC_DEMO"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    return await call_next(request)
 
 
 @app.get("/api")

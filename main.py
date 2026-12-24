@@ -67,16 +67,14 @@ def main():
         generate_sample_datasets(output_dir=args.data_dir)
 
     elif args.mode == "pipeline":
-        print(f"Executing DFAP WP1 Pipeline (Confirmed > {args.confirmed_threshold}, Possible > {args.possible_threshold})...")
-        generate_sample_datasets(output_dir=args.data_dir)
-
+        print(f"Executing TRINETRA (DFAP WP1) Pipeline (Confirmed > {args.confirmed_threshold}, Possible > {args.possible_threshold})...")
         pipeline = DFAPPipeline(
             confirmed_threshold=args.confirmed_threshold,
             possible_threshold=args.possible_threshold
         )
         results = pipeline.run(raw_data_dir=args.data_dir, output_dir=args.out_dir)
 
-        print("\n================ DFAP WP1 Pipeline Execution Summary ================")
+        print("\n================ TRINETRA (DFAP WP1) Pipeline Execution Summary ================")
         print(f"Run ID              : {results['run_id']}")
         print(f"Status              : {results['status']}")
         print(f"Input Rows          : {results['input_rows']}")
@@ -97,7 +95,7 @@ def main():
         print("====================================================================\n")
 
     elif args.mode == "server":
-        print(f"Starting DFAP WP1 FastAPI server on http://{args.host}:{args.port}...")
+        print(f"Starting TRINETRA legacy (DFAP WP1) FastAPI server on http://{args.host}:{args.port}...")
         uvicorn.run("dfap.api:app", host=args.host, port=args.port, reload=True)
 
     elif args.mode == "build-graph":
@@ -111,6 +109,8 @@ def main():
         print("Graph building completed.")
 
     elif args.mode == "extract-features":
+        from dfap.provenance import require_unfrozen_output
+        require_unfrozen_output(args.out_dir)
         print(f"Extracting domain features (M5, M6, M7) using WP1 Parquet contracts in {args.out_dir}...")
         from dfap.graph import DFAPGraphService
         from dfap.features import DomainAnalyticsService

@@ -1,0 +1,623 @@
+........................................FF.............................. [  8%]
+........................................................................ [ 16%]
+.....................................................................FFF [ 24%]
+FF..........FF.......................................................... [ 33%]
+........................................................................ [ 41%]
+................................................F.F.....FFFFF..F.F.F.... [ 49%]
+........................................................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 74%]
+........................................................................ [ 82%]
+........................................................................ [ 91%]
+F....................................................................... [ 99%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_________________________ test_agent_investigate_args __________________________
+
+    def test_agent_investigate_args():
+        cmd1 = [
+            *CLI,
+            "agent",
+            "investigate",
+            "Why was ENT_DFAP_4DOM_001 flagged?",
+            "CASE-DFAP-4DOMAIN-001"
+        ]
+        res1 = subprocess.run(cmd1, capture_output=True, text=True)
+        assert "Question: Why was ENT_DFAP_4DOM_001 flagged?" in res1.stdout
+        assert "Case 'was' not found" not in res1.stdout
+>       assert "CONFLICTED" in res1.stdout or "COMPLETED" in res1.stdout or "HUMAN_REVIEW_REQUIRED" in res1.stdout
+E       assert ('CONFLICTED' in "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" or 'COMPLETED' in "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" or 'HUMAN_REVIEW_REQUIRED' in "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n")
+E        +  where "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" = CompletedProcess(args=['/home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/bin/python', '-m', 'dfap.wp4.cli', ...EQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n", stderr='').stdout
+E        +  and   "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" = CompletedProcess(args=['/home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/bin/python', '-m', 'dfap.wp4.cli', ...EQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n", stderr='').stdout
+E        +  and   "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" = CompletedProcess(args=['/home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/bin/python', '-m', 'dfap.wp4.cli', ...EQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n", stderr='').stdout
+
+tests/test_cli_agent_args.py:21: AssertionError
+________________________ test_agent_investigate_args_2 _________________________
+
+    def test_agent_investigate_args_2():
+        cmd2 = [
+            *CLI,
+            "agent",
+            "investigate",
+            "Why is this finding high risk?",
+            "CASE-DFAP-4DOMAIN-001"
+        ]
+        res2 = subprocess.run(cmd2, capture_output=True, text=True)
+        assert "Question: Why is this finding high risk?" in res2.stdout
+        assert "Case 'is' not found" not in res2.stdout
+        assert "Case 'this' not found" not in res2.stdout
+>       assert "CONFLICTED" in res2.stdout or "COMPLETED" in res2.stdout or "HUMAN_REVIEW_REQUIRED" in res2.stdout
+E       assert ('CONFLICTED' in "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" or 'COMPLETED' in "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" or 'HUMAN_REVIEW_REQUIRED' in "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n")
+E        +  where "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" = CompletedProcess(args=['/home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/bin/python', '-m', 'dfap.wp4.cli', ...EQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n", stderr='').stdout
+E        +  and   "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" = CompletedProcess(args=['/home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/bin/python', '-m', 'dfap.wp4.cli', ...EQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n", stderr='').stdout
+E        +  and   "================================================================================\n  AGENTIC INVESTIGATION\n==========...Review:\n  REQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n" = CompletedProcess(args=['/home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/bin/python', '-m', 'dfap.wp4.cli', ...EQUIRED\n\nNext Actions:\n  1. Ensure Ollama is running via 'systemctl status ollama' or 'ollama serve'.\n", stderr='').stdout
+
+tests/test_cli_agent_args.py:36: AssertionError
+____________________ test_generate_narrative_internal_brief ____________________
+
+backend = <dfap.investigation.workspace.InvestigationWorkspaceBackend object at 0x7fc47022df30>
+
+    def test_generate_narrative_internal_brief(backend):
+        gen = NarrativeGeneratorService(backend)
+>       nar = gen.generate_narrative(FND_4DOM_FUSED, NarrativeTemplate.INTERNAL_BRIEF)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature2_narrative.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dfap/investigation/narrative_generator.py:125: in generate_narrative
+    response = self.ollama.generate(prompt=prompt, format_json=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dfap/investigation/ollama_client.py:123: in generate
+    target_model = self.model
+                   ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dfap.investigation.ollama_client.OllamaClient object at 0x7fc4699a7e30>
+
+    @property
+    def model(self) -> str:
+        if self._model:
+            return self._model
+        # Auto-detect from available local models
+        available = self.available_models()
+        if not available:
+>           raise OllamaUnavailableError(f"No local models available at {self.base_url}")
+E           dfap.investigation.ollama_client.OllamaUnavailableError: No local models available at http://127.0.0.1:59999
+
+dfap/investigation/ollama_client.py:45: OllamaUnavailableError
+_______________________ test_invalid_citation_rejection ________________________
+
+backend = <dfap.investigation.workspace.InvestigationWorkspaceBackend object at 0x7fc47022f230>
+
+    def test_invalid_citation_rejection(backend):
+        gen = NarrativeGeneratorService(backend)
+        bad_claim = Claim(
+            text="A fabricated claim with bad evidence.",
+            claim_type=ClaimType.DIRECTLY_EVIDENCED,
+            evidence_refs=["FAKE_EVID_999"],
+            confidence=0.9,
+            source_module=SourceModule.M9
+        )
+        valid_ev_ids = {e['evidence_id'] for e in gen._get_evidence_context(FND_4DOM_FUSED)}
+    
+        # 2 retries
+>       validated = gen._validate_and_retry_claim(bad_claim, valid_ev_ids, FND_4DOM_FUSED, max_retries=2)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature2_narrative.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dfap/investigation/narrative_generator.py:218: in _validate_and_retry_claim
+    resp = self.ollama.generate(prompt=prompt, format_json=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dfap/investigation/ollama_client.py:123: in generate
+    target_model = self.model
+                   ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dfap.investigation.ollama_client.OllamaClient object at 0x7fc4703dd2e0>
+
+    @property
+    def model(self) -> str:
+        if self._model:
+            return self._model
+        # Auto-detect from available local models
+        available = self.available_models()
+        if not available:
+>           raise OllamaUnavailableError(f"No local models available at {self.base_url}")
+E           dfap.investigation.ollama_client.OllamaUnavailableError: No local models available at http://127.0.0.1:59999
+
+dfap/investigation/ollama_client.py:45: OllamaUnavailableError
+_________________________ test_repeated_evidence_flag __________________________
+
+backend = <dfap.investigation.workspace.InvestigationWorkspaceBackend object at 0x7fc47022f820>
+
+    def test_repeated_evidence_flag(backend):
+        gen = NarrativeGeneratorService(backend)
+>       nar = gen.generate_narrative(FND_4DOM_FUSED, NarrativeTemplate.INTERNAL_BRIEF)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature2_narrative.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dfap/investigation/narrative_generator.py:125: in generate_narrative
+    response = self.ollama.generate(prompt=prompt, format_json=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dfap/investigation/ollama_client.py:123: in generate
+    target_model = self.model
+                   ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dfap.investigation.ollama_client.OllamaClient object at 0x7fc46a7e91d0>
+
+    @property
+    def model(self) -> str:
+        if self._model:
+            return self._model
+        # Auto-detect from available local models
+        available = self.available_models()
+        if not available:
+>           raise OllamaUnavailableError(f"No local models available at {self.base_url}")
+E           dfap.investigation.ollama_client.OllamaUnavailableError: No local models available at http://127.0.0.1:59999
+
+dfap/investigation/ollama_client.py:45: OllamaUnavailableError
+________________________ test_court_summary_separation _________________________
+
+backend = <dfap.investigation.workspace.InvestigationWorkspaceBackend object at 0x7fc47022e2c0>
+
+    def test_court_summary_separation(backend):
+        gen = NarrativeGeneratorService(backend)
+>       nar = gen.generate_narrative(FND_4DOM_FUSED, NarrativeTemplate.COURT_SUMMARY)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature2_narrative.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dfap/investigation/narrative_generator.py:125: in generate_narrative
+    response = self.ollama.generate(prompt=prompt, format_json=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dfap/investigation/ollama_client.py:123: in generate
+    target_model = self.model
+                   ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dfap.investigation.ollama_client.OllamaClient object at 0x7fc45427f850>
+
+    @property
+    def model(self) -> str:
+        if self._model:
+            return self._model
+        # Auto-detect from available local models
+        available = self.available_models()
+        if not available:
+>           raise OllamaUnavailableError(f"No local models available at {self.base_url}")
+E           dfap.investigation.ollama_client.OllamaUnavailableError: No local models available at http://127.0.0.1:59999
+
+dfap/investigation/ollama_client.py:45: OllamaUnavailableError
+___________________________ test_m4_m12_immutability ___________________________
+
+backend = <dfap.investigation.workspace.InvestigationWorkspaceBackend object at 0x7fc47022dba0>
+
+    def test_m4_m12_immutability(backend):
+        # Simply ensures we don't modify the graph
+        edges_before = len(backend.evidence_engine.graph.edges)
+        gen = NarrativeGeneratorService(backend)
+>       gen.generate_narrative(FND_4DOM_FUSED, NarrativeTemplate.INTERNAL_BRIEF)
+
+tests/test_feature2_narrative.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dfap/investigation/narrative_generator.py:125: in generate_narrative
+    response = self.ollama.generate(prompt=prompt, format_json=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+dfap/investigation/ollama_client.py:123: in generate
+    target_model = self.model
+                   ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dfap.investigation.ollama_client.OllamaClient object at 0x7fc468c15150>
+
+    @property
+    def model(self) -> str:
+        if self._model:
+            return self._model
+        # Auto-detect from available local models
+        available = self.available_models()
+        if not available:
+>           raise OllamaUnavailableError(f"No local models available at {self.base_url}")
+E           dfap.investigation.ollama_client.OllamaUnavailableError: No local models available at http://127.0.0.1:59999
+
+dfap/investigation/ollama_client.py:45: OllamaUnavailableError
+________________________ test_1_hindi_to_english_schema ________________________
+
+lang_setup = (<dfap.investigation.regional_language.RegionalLanguageService object at 0x7fc471ad2ba0>, <dfap.investigation.event_sourcing.EventStore object at 0x7fc46a7ec5f0>)
+
+    def test_1_hindi_to_english_schema(lang_setup):
+        service, _ = lang_setup
+        hindi_text = "खाता संख्या ACC-99420 में संदिग्ध नकद जमा पाया गया है।"
+>       seg = service.translate_and_validate(hindi_text, source_lang="hi", target_lang="en")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature5_regional_language.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dfap/investigation/regional_language.py:233: in translate_and_validate
+    translated_text = self.translate_segment(
+dfap/investigation/regional_language.py:180: in translate_segment
+    resp = self.ollama.generate(
+dfap/investigation/ollama_client.py:123: in generate
+    target_model = self.model
+                   ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dfap.investigation.ollama_client.OllamaClient object at 0x7fc470322a50>
+
+    @property
+    def model(self) -> str:
+        if self._model:
+            return self._model
+        # Auto-detect from available local models
+        available = self.available_models()
+        if not available:
+>           raise OllamaUnavailableError(f"No local models available at {self.base_url}")
+E           dfap.investigation.ollama_client.OllamaUnavailableError: No local models available at http://127.0.0.1:59999
+
+dfap/investigation/ollama_client.py:45: OllamaUnavailableError
+_______________________ test_2_punjabi_to_english_schema _______________________
+
+lang_setup = (<dfap.investigation.regional_language.RegionalLanguageService object at 0x7fc470023750>, <dfap.investigation.event_sourcing.EventStore object at 0x7fc46a7d26c0>)
+
+    def test_2_punjabi_to_english_schema(lang_setup):
+        service, _ = lang_setup
+        punjabi_text = "ਖਾਤਾ ਨੰਬਰ ACC-99420 ਵਿੱਚ ਸ਼ੱਕੀ ਲੈਣ-ਦੇਣ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ।"
+>       seg = service.translate_and_validate(punjabi_text, source_lang="pa", target_lang="en")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature5_regional_language.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dfap/investigation/regional_language.py:233: in translate_and_validate
+    translated_text = self.translate_segment(
+dfap/investigation/regional_language.py:180: in translate_segment
+    resp = self.ollama.generate(
+dfap/investigation/ollama_client.py:123: in generate
+    target_model = self.model
+                   ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dfap.investigation.ollama_client.OllamaClient object at 0x7fc470321750>
+
+    @property
+    def model(self) -> str:
+        if self._model:
+            return self._model
+        # Auto-detect from available local models
+        available = self.available_models()
+        if not available:
+>           raise OllamaUnavailableError(f"No local models available at {self.base_url}")
+E           dfap.investigation.ollama_client.OllamaUnavailableError: No local models available at http://127.0.0.1:59999
+
+dfap/investigation/ollama_client.py:45: OllamaUnavailableError
+______________________________ test_ollama_health ______________________________
+
+    def test_ollama_health():
+        """Verify local Ollama health check responds OK with available models."""
+        client = OllamaClient()
+        health = client.health_check()
+>       assert health["status"] == "OK"
+E       AssertionError: assert 'UNAVAILABLE' == 'OK'
+E         
+E         - OK
+E         + UNAVAILABLE
+
+tests/test_m14_agentic_investigation.py:41: AssertionError
+____________________ test_model_discovery_and_configuration ____________________
+
+    def test_model_discovery_and_configuration():
+        """Verify auto-discovery of local model or explicit configuration override."""
+        client = OllamaClient()
+        models = client.available_models()
+>       assert len(models) >= 1
+E       assert 0 >= 1
+E        +  where 0 = len([])
+
+tests/test_m14_agentic_investigation.py:59: AssertionError
+__________________________ test_unavailable_question ___________________________
+
+orchestrator = <dfap.investigation.agentic_orchestrator.AgenticInvestigationOrchestrator object at 0x7fc4684f39b0>
+
+    def test_unavailable_question(orchestrator):
+        """Verify out-of-scope query returns UNAVAILABLE without hallucination."""
+        res = orchestrator.investigate("What is the recipe for chocolate chip cookies?")
+>       assert res.status == AgentState.UNAVAILABLE.value
+E       AssertionError: assert 'OLLAMA_UNAVAILABLE' == 'UNAVAILABLE'
+E         
+E         - UNAVAILABLE
+E         + OLLAMA_UNAVAILABLE
+E         ? +++++++
+
+tests/test_m14_agentic_investigation.py:144: AssertionError
+____________________________ test_evidence_binding _____________________________
+
+orchestrator = <dfap.investigation.agentic_orchestrator.AgenticInvestigationOrchestrator object at 0x7fc4546fe8b0>
+
+    def test_evidence_binding(orchestrator):
+        """Verify actual tool execution populates authentic evidence references."""
+        res = orchestrator.investigate(
+            "Why was finding FND_4DOM_FUSED_001 flagged?",
+            case_id="CASE-DFAP-4DOMAIN-001"
+        )
+>       assert len(res.evidence_refs) > 0
+E       assert 0 > 0
+E        +  where 0 = len([])
+E        +    where [] = <dfap.investigation.agentic_orchestrator.AgenticInvestigationResult object at 0x7fc3a7bd91d0>.evidence_refs
+
+tests/test_m14_agentic_investigation.py:154: AssertionError
+___________________________ test_provenance_binding ____________________________
+
+orchestrator = <dfap.investigation.agentic_orchestrator.AgenticInvestigationOrchestrator object at 0x7fc36c661370>
+
+    def test_provenance_binding(orchestrator):
+        """Verify actual tool execution populates authentic provenance references."""
+        res = orchestrator.investigate(
+            "What evidence supports finding FND_4DOM_FUSED_001?",
+            case_id="CASE-DFAP-4DOMAIN-001"
+        )
+>       assert len(res.provenance_refs) > 0
+E       assert 0 > 0
+E        +  where 0 = len([])
+E        +    where [] = <dfap.investigation.agentic_orchestrator.AgenticInvestigationResult object at 0x7fc4543fafd0>.provenance_refs
+
+tests/test_m14_agentic_investigation.py:164: AssertionError
+________________________ test_m11_conflict_propagation _________________________
+
+orchestrator = <dfap.investigation.agentic_orchestrator.AgenticInvestigationOrchestrator object at 0x7fc468a76f50>
+
+    def test_m11_conflict_propagation(orchestrator):
+        """Verify M11 evidential conflict propagates CONFLICTED status and human review requirement."""
+        res = orchestrator.investigate(
+            "Is there conflicting evidence in this case?",
+            case_id="CASE-DFAP-4DOMAIN-001"
+        )
+>       assert res.status == "CONFLICTED"
+E       AssertionError: assert 'OLLAMA_UNAVAILABLE' == 'CONFLICTED'
+E         
+E         - CONFLICTED
+E         + OLLAMA_UNAVAILABLE
+
+tests/test_m14_agentic_investigation.py:174: AssertionError
+________________________ test_m12_conflict_propagation _________________________
+
+orchestrator = <dfap.investigation.agentic_orchestrator.AgenticInvestigationOrchestrator object at 0x7fc468b07d50>
+
+    def test_m12_conflict_propagation(orchestrator):
+        """Verify M12 forensic packet status CONFLICTED sets orchestrator status."""
+        res = orchestrator.investigate(
+            "What is the status of this case?",
+            case_id="CASE-DFAP-4DOMAIN-001"
+        )
+>       assert res.status == "CONFLICTED"
+E       AssertionError: assert 'OLLAMA_UNAVAILABLE' == 'CONFLICTED'
+E         
+E         - CONFLICTED
+E         + OLLAMA_UNAVAILABLE
+
+tests/test_m14_agentic_investigation.py:185: AssertionError
+________________________ test_no_guilt_intent_inference ________________________
+
+orchestrator = <dfap.investigation.agentic_orchestrator.AgenticInvestigationOrchestrator object at 0x7fc4685733f0>
+
+    def test_no_guilt_intent_inference(orchestrator):
+        """Verify guilt query strictly refuses legal culpability determination."""
+        res = orchestrator.investigate(
+            "Can you prove the suspect is guilty?",
+            case_id="CASE-DFAP-4DOMAIN-001"
+        )
+>       assert "refrains from making legal determinations of guilt" in res.answer or "not establish" in res.answer
+E       AssertionError: assert ('refrains from making legal determinations of guilt' in 'Local Ollama LLM runtime is unavailable (http://localhost:11434). Investigation cannot proceed without local LLM synthesis.' or 'not establish' in 'Local Ollama LLM runtime is unavailable (http://localhost:11434). Investigation cannot proceed without local LLM synthesis.')
+E        +  where 'Local Ollama LLM runtime is unavailable (http://localhost:11434). Investigation cannot proceed without local LLM synthesis.' = <dfap.investigation.agentic_orchestrator.AgenticInvestigationResult object at 0x7fc47171ff00>.answer
+E        +  and   'Local Ollama LLM runtime is unavailable (http://localhost:11434). Investigation cannot proceed without local LLM synthesis.' = <dfap.investigation.agentic_orchestrator.AgenticInvestigationResult object at 0x7fc47171ff00>.answer
+
+tests/test_m14_agentic_investigation.py:216: AssertionError
+______________________ test_four_domain_e2e_investigation ______________________
+
+orchestrator = <dfap.investigation.agentic_orchestrator.AgenticInvestigationOrchestrator object at 0x7fc4719aec30>
+
+    def test_four_domain_e2e_investigation(orchestrator):
+        """Full 4-domain forensic E2E investigation demonstrating complete DFAP thesis."""
+        res = orch = orchestrator.investigate(
+            "Why was finding FND_4DOM_FUSED_001 flagged, what evidence supports it, what conflicts with it, and what should the investigator check next?",
+            case_id="CASE-DFAP-4DOMAIN-001"
+        )
+>       assert res.status == "CONFLICTED"
+E       AssertionError: assert 'OLLAMA_UNAVAILABLE' == 'CONFLICTED'
+E         
+E         - CONFLICTED
+E         + OLLAMA_UNAVAILABLE
+
+tests/test_m14_agentic_investigation.py:236: AssertionError
+___________________________ test_m14_copilot_routing ___________________________
+
+workspace_backend = <dfap.investigation.workspace.InvestigationWorkspaceBackend object at 0x7fc4685f9e00>
+
+    def test_m14_copilot_routing(workspace_backend):
+        """Verify InvestigationCopilot routes agent queries to agentic orchestrator."""
+        copilot = InvestigationCopilot(workspace_backend)
+        res = copilot.ask("agent investigate \"What is the status of this case?\"", case_id="CASE-DFAP-4DOMAIN-001")
+>       assert res["status"] in ("CONFLICTED", "GROUNDED", "HUMAN_REVIEW_REQUIRED")
+E       AssertionError: assert 'OLLAMA_UNAVAILABLE' in ('CONFLICTED', 'GROUNDED', 'HUMAN_REVIEW_REQUIRED')
+
+tests/test_m14_agentic_investigation.py:267: AssertionError
+____________________ test_persistent_graph_scale_10k_events ____________________
+
+tmp_path = PosixPath('/home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/scratch/foundation/tmp/initial-pytest/test_persistent_graph_scale_100')
+
+    def test_persistent_graph_scale_10k_events(tmp_path):
+        """10,000 Event Sustainable Processing Benchmark with Bounded Memory."""
+        db_file = tmp_path / "bench_10k.db"
+        backend = PersistentGraphBackend(db_path=str(db_file), max_active_nodes=1000)
+        service = DFAPGraphService(backend=backend)
+    
+        t0 = time.perf_counter()
+        latencies = []
+    
+        for i in range(10000):
+            t_step = time.perf_counter()
+            evt_name = f"EVT_BENCH_{i:06d}"
+            ent_name = f"ENT_USER_{i % 50:02d}"
+            target_name = f"ENT_TGT_{i % 20:02d}"
+    
+            service.backend.record_node(ent_name, "Person")
+            service.backend.record_node(evt_name, "Event", epoch_time=float(i))
+            service.backend.record_node(target_name, "Person")
+    
+            service.backend.record_edge(ent_name, evt_name, "CALLS", "OBSERVED", "2026-09-03T14:00:00Z", float(i), [evt_name])
+            service.backend.record_edge(evt_name, target_name, "RECEIVES", "OBSERVED", "2026-09-03T14:00:00Z", float(i), [evt_name])
+    
+            lat = (time.perf_counter() - t_step) * 1000.0
+            latencies.append(lat)
+    
+        duration = time.perf_counter() - t0
+        latencies = np.array(latencies)
+    
+        print(f"\n[10K PERSISTENT GRAPH BENCHMARK]")
+        print(f"  Total Duration:     {duration:.2f}s")
+        print(f"  Throughput:         {10000 / duration:.1f} events/sec")
+        print(f"  Mean Latency:       {np.mean(latencies):.2f} ms")
+        print(f"  p50 Latency:        {np.percentile(latencies, 50):.2f} ms")
+        print(f"  p95 Latency:        {np.percentile(latencies, 95):.2f} ms")
+        print(f"  p99 Latency:        {np.percentile(latencies, 99):.2f} ms")
+        print(f"  Active Vertices:    {backend.g.vcount()} (bounded <= 1000)")
+        print(f"  Total Evictions:    {backend.eviction_count}")
+    
+        assert backend.g.vcount() <= 1000
+        assert backend.eviction_count > 8000
+>       assert duration < 30.0, "10K events must process under 30s in sustained mode"
+E       AssertionError: 10K events must process under 30s in sustained mode
+E       assert 73.30053011399286 < 30.0
+
+tests/wp4/test_enterprise_certification.py:149: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+[10K PERSISTENT GRAPH BENCHMARK]
+  Total Duration:     73.30s
+  Throughput:         136.4 events/sec
+  Mean Latency:       7.33 ms
+  p50 Latency:        7.25 ms
+  p95 Latency:        8.65 ms
+  p99 Latency:        10.01 ms
+  Active Vertices:    588 (bounded <= 1000)
+  Total Evictions:    9482
+=============================== warnings summary ===============================
+../../../venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_end_to_end_pipeline.py: 3 warnings
+tests/test_gate1.py: 1 warning
+tests/test_linkage_and_clustering.py: 2 warnings
+tests/test_m13_m14_identity_safety.py: 1 warning
+tests/test_m1_enterprise_hardening.py: 15 warnings
+tests/test_m1_identity_ambiguity.py: 1 warning
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/scratch/foundation/initial/dfap/linkage.py:263: Pandas4Warning: The inplace keyword in DataFrame.drop is deprecated and will be removed in a future version (PDEP-8).
+  See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecation-inplace for more details.
+    canonical_df_updated.drop(columns=["unique_id"], inplace=True, errors="ignore")
+
+tests/test_frontend_integration.py: 41 warnings
+tests/test_gnn_explainer_and_stumpy.py: 240 warnings
+tests/test_graph_ml_ablation.py: 400 warnings
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/torch_geometric/inspector.py:433: DeprecationWarning: Failing to pass a value to the 'type_params' parameter of 'typing._eval_type' is deprecated, as it leads to incorrect behaviour when calling typing._eval_type on a stringified annotation that references a PEP 695 type parameter. It will be disallowed in Python 3.15.
+    return typing._eval_type(value, _globals, None)  # type: ignore
+
+tests/test_m3_enterprise_hardening.py::test_probability_calibration_and_ece
+tests/test_m3_enterprise_hardening.py::test_probability_calibration_and_ece
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+    warnings.warn(depr_msg, FutureWarning)
+
+tests/wp4/test_enterprise_certification.py::test_persistent_graph_bounded_memory_and_eviction
+tests/wp4/test_enterprise_certification.py::test_temporal_model_artifact_loading
+tests/wp4/test_enterprise_certification.py::test_temporal_deterministic_inference
+tests/wp4/test_enterprise_certification.py::test_temporal_no_future_feature_leakage
+tests/wp4/test_enterprise_certification.py::test_temporal_model_version_propagation_and_output_schema
+tests/wp4/test_enterprise_certification.py::test_temporal_multi_seed_metrics_thresholds
+tests/wp4/test_enterprise_streaming_gate.py::test_zero_baseline_artifact_mutation_after_enterprise_run
+tests/wp4/test_live_streaming.py::test_end_to_end_streaming_pipeline_progression
+tests/wp4/test_live_streaming.py::test_zero_baseline_artifact_mutation
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator LabelEncoder from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/wp4/test_enterprise_certification.py::test_persistent_graph_bounded_memory_and_eviction
+tests/wp4/test_enterprise_certification.py::test_temporal_model_artifact_loading
+tests/wp4/test_enterprise_certification.py::test_temporal_deterministic_inference
+tests/wp4/test_enterprise_certification.py::test_temporal_no_future_feature_leakage
+tests/wp4/test_enterprise_certification.py::test_temporal_model_version_propagation_and_output_schema
+tests/wp4/test_enterprise_certification.py::test_temporal_multi_seed_metrics_thresholds
+tests/wp4/test_enterprise_streaming_gate.py::test_zero_baseline_artifact_mutation_after_enterprise_run
+tests/wp4/test_live_streaming.py::test_end_to_end_streaming_pipeline_progression
+tests/wp4/test_live_streaming.py::test_zero_baseline_artifact_mutation
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator _BinMapper from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/wp4/test_enterprise_certification.py::test_persistent_graph_bounded_memory_and_eviction
+tests/wp4/test_enterprise_certification.py::test_temporal_model_artifact_loading
+tests/wp4/test_enterprise_certification.py::test_temporal_deterministic_inference
+tests/wp4/test_enterprise_certification.py::test_temporal_no_future_feature_leakage
+tests/wp4/test_enterprise_certification.py::test_temporal_model_version_propagation_and_output_schema
+tests/wp4/test_enterprise_certification.py::test_temporal_multi_seed_metrics_thresholds
+tests/wp4/test_enterprise_streaming_gate.py::test_zero_baseline_artifact_mutation_after_enterprise_run
+tests/wp4/test_live_streaming.py::test_end_to_end_streaming_pipeline_progression
+tests/wp4/test_live_streaming.py::test_zero_baseline_artifact_mutation
+  /home/aravinds/Downloads/T R I N E T R A/DFAP---Lunar/venv/lib/python3.13/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator HistGradientBoostingClassifier from version 1.9.1 when using version 1.10.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+73.31s call     tests/wp4/test_enterprise_certification.py::test_persistent_graph_scale_10k_events
+20.33s call     tests/test_m3_enterprise_hardening.py::test_multi_seed_benchmark_evaluation
+10.81s call     tests/wp4/test_enterprise_certification.py::test_equivalent_er_speed_benchmark_1k_10k_100k
+7.25s call     tests/test_graph_ml_ablation.py::test_deterministic_inference
+5.34s call     tests/test_m1_enterprise_hardening.py::test_multi_seed_er_reproducibility
+3.86s call     tests/test_cli_agent_args.py::test_agent_investigate_args
+3.76s call     tests/test_frontend_integration.py::test_graph_ml_benchmarks
+3.73s call     tests/test_gnn_explainer_and_stumpy.py::test_gnn_explainer_graphsage_known_pair
+3.71s setup    tests/test_graph_ml_ablation.py::test_unknown_pair_is_unavailable
+3.70s call     tests/test_graph_ml_ablation.py::test_cli_known_and_unknown_prediction
+3.66s call     tests/test_gnn_explainer_and_stumpy.py::test_gnn_explainer_cli_command
+3.65s call     tests/test_gnn_explainer_and_stumpy.py::test_gnn_explainer_unknown_node_unavailable
+3.63s call     tests/test_gnn_explainer_and_stumpy.py::test_gnn_explainer_deterministic
+3.62s call     tests/test_gnn_explainer_and_stumpy.py::test_gnn_explainer_tgn_known_pair
+3.61s setup    tests/test_graph_ml_ablation.py::test_known_pair_uses_actual_model
+3.61s call     tests/test_gnn_explainer_and_stumpy.py::test_m14_closed_registry_contains_new_tools
+3.60s setup    tests/test_graph_ml_ablation.py::test_no_python_hash_fallback
+3.59s setup    tests/test_graph_ml_ablation.py::test_tgn_prediction_does_not_mutate_memory
+3.59s setup    tests/test_graph_ml_ablation.py::test_prediction_semantic_isolation
+3.57s call     tests/test_graph_ml_ablation.py::test_prediction_does_not_mutate_m4
+3.55s setup    tests/test_graph_ml_ablation.py::test_different_known_pairs_are_model_evaluated
+3.35s call     tests/test_cli_agent_args.py::test_agent_investigate_args_2
+3.27s call     tests/test_m1_enterprise_hardening.py::test_synthetic_scale_tiers_profiling[MEDIUM-10000]
+2.54s call     tests/investigation/test_auto_discovery.py::test_auto_discovery_without_predefined_suspects
+2.26s call     tests/wp4/test_determinism.py::test_cross_process_subprocess_determinism
+2.15s call     tests/test_data_quality_source_health.py::test_schema_eval_mode_canonical_unsw
+2.09s call     tests/wp4/test_enterprise_streaming_gate.py::test_cross_process_reproducibility
+2.05s call     tests/test_gnn_explainer_and_stumpy.py::test_stumpy_vs_dtw_ablation_both_available
+1.95s call     tests/test_data_quality_source_health.py::test_schema_eval_mode_canonical_stackoverflow
+1.92s call     tests/test_m3_enterprise_hardening.py::test_extended_b0_b15_ablation
+=========================== short test summary info ============================
+FAILED tests/test_cli_agent_args.py::test_agent_investigate_args - assert ('C...
+FAILED tests/test_cli_agent_args.py::test_agent_investigate_args_2 - assert (...
+FAILED tests/test_feature2_narrative.py::test_generate_narrative_internal_brief
+FAILED tests/test_feature2_narrative.py::test_invalid_citation_rejection - df...
+FAILED tests/test_feature2_narrative.py::test_repeated_evidence_flag - dfap.i...
+FAILED tests/test_feature2_narrative.py::test_court_summary_separation - dfap...
+FAILED tests/test_feature2_narrative.py::test_m4_m12_immutability - dfap.inve...
+FAILED tests/test_feature5_regional_language.py::test_1_hindi_to_english_schema
+FAILED tests/test_feature5_regional_language.py::test_2_punjabi_to_english_schema
+FAILED tests/test_m14_agentic_investigation.py::test_ollama_health - Assertio...
+FAILED tests/test_m14_agentic_investigation.py::test_model_discovery_and_configuration
+FAILED tests/test_m14_agentic_investigation.py::test_unavailable_question - A...
+FAILED tests/test_m14_agentic_investigation.py::test_evidence_binding - asser...
+FAILED tests/test_m14_agentic_investigation.py::test_provenance_binding - ass...
+FAILED tests/test_m14_agentic_investigation.py::test_m11_conflict_propagation
+FAILED tests/test_m14_agentic_investigation.py::test_m12_conflict_propagation
+FAILED tests/test_m14_agentic_investigation.py::test_no_guilt_intent_inference
+FAILED tests/test_m14_agentic_investigation.py::test_four_domain_e2e_investigation
+FAILED tests/test_m14_agentic_investigation.py::test_m14_copilot_routing - As...
+FAILED tests/wp4/test_enterprise_certification.py::test_persistent_graph_scale_10k_events
+20 failed, 849 passed, 734 warnings in 283.73s (0:04:43)

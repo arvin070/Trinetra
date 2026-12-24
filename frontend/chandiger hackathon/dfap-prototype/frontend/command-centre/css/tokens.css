@@ -1,0 +1,63 @@
+/* TRINETRA design tokens (Module 13). Dark is the default; [data-theme="light"] is the accessible light
+   theme. Text/background pairs meet WCAG AA (4.5:1) in both themes; status colours are never the only cue
+   (every status also has a text label or icon shape). */
+:root {
+  color-scheme: dark;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.9375rem; --fs-lg: 1.125rem; --fs-xl: 1.5rem; --fs-2xl: 2rem;
+  --lh: 1.5;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --radius-sm: 4px; --radius: 8px; --radius-lg: 12px;
+  --focus: 0 0 0 3px var(--c-focus);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .25);
+  --nav-w: 232px;
+
+  --c-bg: #0b1016;
+  --c-surface: #111821;
+  --c-surface-2: #17212c;
+  --c-surface-3: #1e2a37;
+  --c-border: #2a3a4b;
+  --c-text: #e6edf3;
+  --c-text-2: #a9b7c6;
+  --c-text-3: #8394a6;
+  --c-accent: #2fb5c9;      /* TRINETRA teal */
+  --c-accent-strong: #5fd3e3;
+  --c-on-accent: #04161a;
+  --c-focus: #ffd166;
+  --c-ok: #3fb97a;  --c-ok-bg: #0f2b1d;
+  --c-warn: #e0a83a; --c-warn-bg: #2e2410;
+  --c-bad: #f0686a; --c-bad-bg: #351416;
+  --c-info: #6ea8ff; --c-info-bg: #12223d;
+  --c-inferred: #6ea8ff;    /* inferred / hypothesis */
+  --c-candidate: #e0a83a;   /* candidate / uncertain */
+  --c-observed: #a9b7c6;    /* observed in evidence */
+  --c-demo: #c792ea;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --c-bg: #f5f7fa;
+  --c-surface: #ffffff;
+  --c-surface-2: #f0f3f7;
+  --c-surface-3: #e5eaf0;
+  --c-border: #c9d3de;
+  --c-text: #0f1a24;
+  --c-text-2: #3a4b5c;
+  --c-text-3: #556677;
+  --c-accent: #00707f;
+  --c-accent-strong: #005561;
+  --c-on-accent: #ffffff;
+  --c-focus: #b35c00;
+  --c-ok: #1e7a4c;  --c-ok-bg: #e3f4ea;
+  --c-warn: #8a5a00; --c-warn-bg: #fbf0d9;
+  --c-bad: #b3261e; --c-bad-bg: #fbe5e3;
+  --c-info: #1f5fbf; --c-info-bg: #e4edfb;
+  --c-inferred: #1f5fbf;
+  --c-candidate: #8a5a00;
+  --c-observed: #3a4b5c;
+  --c-demo: #7b3fa0;
+  --shadow: 0 1px 2px rgba(15, 26, 36, .08), 0 6px 18px rgba(15, 26, 36, .08);
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

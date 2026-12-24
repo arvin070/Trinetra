@@ -6,9 +6,22 @@ import json
 import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List
+from pathlib import Path
 import pandas as pd
 
 SCHEMA_VERSION = "WP1.1"
+
+
+def require_unfrozen_output(output_dir: str) -> None:
+    """Prevent pipeline writers from overwriting a frozen artifact tree.
+
+    Freezing is an explicit operator action. Rebuild in a new directory instead
+    of invalidating an existing evidence baseline, including its M3 descendants.
+    """
+    target = Path(output_dir).resolve()
+    for parent in (target, *target.parents):
+        if (parent / "frozen_baseline_manifest.json").exists():
+            raise FileExistsError("Frozen evidence output is read-only; choose a new output directory")
 
 
 def compute_canonical_row_hash(source_file: str, source_row_index: int, raw_row: Dict[str, Any]) -> str:

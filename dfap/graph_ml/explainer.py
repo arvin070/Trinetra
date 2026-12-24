@@ -86,7 +86,7 @@ class GNNExplanationService:
                 "reason": f"Identifier ({', '.join(missing)}) is outside the trained benchmark graph. Zero explanation fabricated.",
                 "limitations": [
                     "Model explanation unavailable for unknown entities.",
-                    "DFAP strictly prevents fabricating graph neighborhoods or synthetic model explanations."
+                    "TRINETRA strictly prevents fabricating graph neighborhoods or synthetic model explanations."
                 ]
             }
 

@@ -288,6 +288,7 @@ class EntityResolver:
                 id_type = "USER_ID"
 
             evidence_summary = {
+                "raw_identifiers": sorted(set(group["actor_id"].astype(str))),
                 "events_count": len(group),
                 "source_domains": list(group["source_domain"].unique()),
                 "event_types": list(group["event_type"].unique()),

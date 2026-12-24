@@ -36,6 +36,8 @@ from dfap.m3.baseline import EntityBaselineService
 from dfap.m3.anomaly import AnomalyEngine
 from dfap.m3.sequence import SequenceEngine, DEFAULT_MOTIF_CATALOG
 from dfap.m3.fusion import FusionEngine
+from dfap.provenance import require_unfrozen_output
+from dfap.schemas import resolved_identifiers
 
 MODEL_VERSION = "M3_PIPELINE_v1.0"
 RANDOM_SEED = 42
@@ -62,6 +64,7 @@ class M3Pipeline:
 
     def run(self, input_dir: str, output_dir: str) -> Dict[str, Any]:
         """Execute the full M3 pipeline end-to-end."""
+        require_unfrozen_output(output_dir)
         run_id = f"M3RUN_{uuid.uuid4().hex[:10].upper()}"
         start_ts = datetime.now(timezone.utc).isoformat()
         t0 = time.perf_counter()
@@ -92,7 +95,7 @@ class M3Pipeline:
         all_features = pd.concat([gf_df, tel_df, fin_df, soc_df], ignore_index=True)
 
         entity_raw_map = {
-            row["canonical_entity_id"]: row["raw_identifier"]
+            row["canonical_entity_id"]: resolved_identifiers(row)
             for _, row in ent_df.iterrows()
         } if "raw_identifier" in ent_df.columns else {}
 
@@ -122,7 +125,11 @@ class M3Pipeline:
         # ── M10: Sequence Engine ───────────────────────────────────────────────
         print("[M10] Running temporal sequence analysis...")
         t_m10 = time.perf_counter()
-        self.sequence_engine.fit(ev_df)
+        sequence_events = ev_df.copy()
+        alias_map = {alias: entity for entity, aliases in entity_raw_map.items() for alias in aliases}
+        for column in ("actor_id", "target_id"):
+            sequence_events[column] = sequence_events[column].map(alias_map).fillna(sequence_events[column])
+        self.sequence_engine.fit(sequence_events)
 
         all_motif_matches = []
         all_dtw_results = []
@@ -132,7 +139,7 @@ class M3Pipeline:
         for eid in entity_ids:
             actor_mask = ev_df["actor_id"] == eid
             e_events = ev_df[actor_mask].sort_values("timestamp")
-            result = self.sequence_engine.analyze(eid, ev_df)
+            result = self.sequence_engine.analyze(eid, sequence_events)
             all_motif_matches.extend(result["motif_matches"])
             all_dtw_results.extend(result["dtw_results"])
             if not result["pattern_df"].empty:
@@ -187,10 +194,10 @@ class M3Pipeline:
                 "temporal": tmp_score,
             }
 
-            raw_id = entity_raw_map.get(eid, eid)
+            identifiers = [eid] + entity_raw_map.get(eid, [])
             e_events = ev_df[
-                (ev_df["actor_id"] == eid) | (ev_df["actor_id"] == raw_id) |
-                (ev_df["target_id"] == eid) | (ev_df["target_id"] == raw_id)
+                ev_df["actor_id"].isin(identifiers) |
+                ev_df["target_id"].isin(identifiers)
             ]
             ev_ids = e_events["event_id"].tolist()
             ev_hashes = e_events["sha256_hash"].tolist()

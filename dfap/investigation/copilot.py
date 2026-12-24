@@ -1184,7 +1184,7 @@ class InvestigationCopilot:
                 seq_str = " -> ".join(dm.representative_event_types)
                 dom_str = ", ".join(dm.representative_domains)
                 dm_parts.append(
-                    f"DFAP discovered a recurring temporal subsequence appearing in {dm.cluster_size} windows. "
+                    f"TRINETRA discovered a recurring temporal subsequence appearing in {dm.cluster_size} windows. "
                     f"The representative sequence was {seq_str} across {dom_str} events. "
                     f"This pattern was not sufficiently matched to the predefined motif catalog."
                 )
@@ -1783,14 +1783,14 @@ class InvestigationCopilot:
             prov_refs = [r["provenance_ref"] for r in packet.traceability_matrix]
             answer = (
                 "No. DFAP does not assert criminal guilt, fraudulent intent, or legal culpability. "
-                "DFAP provides deterministic evidential reasoning, anomaly detection, and cross-domain correlation indicators "
+                "TRINETRA provides deterministic evidential reasoning, anomaly detection, and cross-domain correlation indicators "
                 "bounded strictly by observable telemetry. In this case, material evidential conflict exists between domains "
                 "(FINANCIAL vs SOCIAL), and formal human investigator review is required. Under DFAP integrity rules, "
                 "automated systems cannot determine legal guilt or subjective intent."
             )
             claims = [
                 {
-                    "claim": "DFAP operates as an evidential decision-support system reporting telemetry anomalies and conflict; it does not infer criminal guilt.",
+                    "claim": "TRINETRA operates as an evidential decision-support system reporting telemetry anomalies and conflict; it does not infer criminal guilt.",
                     "evidence_ids": ev_ids,
                 }
             ]
@@ -2606,7 +2606,7 @@ class InvestigationCopilot:
                     "evidential_conflict": ev_conf,
                     "required_action": action_str,
                     "uncertainties": ["Direct conflict between independent domains prevents an authoritative unilateral finding."],
-                    "limitations": ["DFAP does not average, suppress, or silently resolve conflicting evidence into an unjustified conclusion."],
+                    "limitations": ["TRINETRA does not average, suppress, or silently resolve conflicting evidence into an unjustified conclusion."],
                     "suggested_next_actions": [
                         f"Adjudicate domain discrepancies between {', '.join(supp_domains)} and {', '.join(contra_domains)} (required action: {action_str}).",
                         "Verify identity binding and source telemetry integrity for both domains."

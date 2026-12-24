@@ -1,0 +1,20 @@
+[
+ {
+  "subjects": 30,
+  "records": 12428,
+  "upstream_pipeline_seconds": 6.07,
+  "anomaly_run_seconds": 0.761,
+  "unchanged_rerun_seconds": 0.414,
+  "anomalies": 36,
+  "peak_rss_mib": 593
+ },
+ {
+  "subjects": 120,
+  "records": 48917,
+  "upstream_pipeline_seconds": 27.47,
+  "anomaly_run_seconds": 3.414,
+  "unchanged_rerun_seconds": 1.876,
+  "anomalies": 43,
+  "peak_rss_mib": 1526
+ }
+]

@@ -98,7 +98,7 @@ class InferenceDataContract:
         if found_prohibited and strict_fail_on_labels:
             raise InferenceContractViolationError(
                 f"INFERENCE BREACH: Prohibited ground-truth columns {found_prohibited} detected in input dataframe! "
-                f"DFAP inference must remain strictly blind and unsupervised."
+                f"TRINETRA inference must remain strictly blind and unsupervised."
             )
 
         clean_df = df.drop(columns=found_prohibited, errors="ignore").copy(deep=True)

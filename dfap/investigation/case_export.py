@@ -86,7 +86,7 @@ class CaseDossierExporter:
         tier = data.get("provenance_tier", "SYNTHETIC_TEST_DATA")
 
         lines = [
-            f"# DFAP Forensic Investigation Dossier: {case_id}",
+            f"# TRINETRA Forensic Investigation Dossier: {case_id}",
             f"**Generated:** {datetime.now(timezone.utc).isoformat()}",
             f"**Subject Entity:** `{eid}`",
             f"**Risk Score:** `{risk}`",
