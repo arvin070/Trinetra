@@ -12,7 +12,46 @@ test results and [TRINETRA_API.md](TRINETRA_API.md) is the HTTP reference.
 The earlier ledger [TRINETRA_ARCHITECTURE.md](TRINETRA_ARCHITECTURE.md) (30 modules,
 23 specialist roles) remains the target-state catalogue.
 
-## 1. Repository audit
+## 0. Final architecture (release candidate 1.0.0-rc1, 2026-12-24)
+
+Sections 1–8 below are the Module 01 audit and design record (2026-12-22), kept as history. This section
+describes the platform as built and validated in Modules 01–18.
+
+```
+Browser ── Investigation Command Centre (13 pages, ES modules, CSP)
+   │  HTTPS (reverse proxy or gateway TLS)
+Gateway (Node, no npm packages): static files + same-origin proxy of /api/trinetra/* only
+   │  internal network (no internet egress)
+API (FastAPI, python -m dfap.trinetra.serve)
+   ├─ security: local identity + TOTP, RBAC × case membership (CaseGuard), rate limits, headers, gzip
+   ├─ evidence engine: admission bound to SHA-256 → sandboxed parsing → normalization (trinetra.evidence.v1)
+   ├─ orchestration engine: workflows (DAG), approvals, retries, impact analysis, event stream (SSE/WebSocket)
+   │    └─ agents: fusion A12, entity resolution A03, link analysis A04, behaviour A09, anomaly A10,
+   │       timeline A11, evidence verification A08, LDRA A07 + gap identification A24, reporting A23
+   ├─ assistant: case-scoped retrieval, claim/citation verification, deterministic or approved local model
+   ├─ custody: chain of custody, manifests, lineage, reproducibility, legal holds
+   └─ ops: /health/live, /health/ready, /metrics (token or auditor)
+Storage: one SQLite database (WAL, synchronous=FULL), 17 checksummed migrations
+   ├─ evidence originals sealed with AES-256-GCM (TRNENC1, key ring with rotation)
+   ├─ records, versioned agent outputs with input/output SHA-256, workflows, approvals, reports, requests
+   └─ HMAC-chained audit journal (LDRM JournalAuditAdapter, incremental verification)
+Backups: encrypted, signed manifest, verified restore (every original re-hashed)
+```
+
+| Concern | Decision |
+|---|---|
+| Deployment unit | API and gateway containers; optional Ollama (`ai` profile) and backup job (`ops` profile) ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)) |
+| Storage | SQLite as the single transactional store for evidence, analyses and audit. Integrity and custody stay atomic. The price is one writer and no high availability. |
+| Agents | Deterministic analyses with explicit minimums. No agent can approve, send or sign ([AGENT_ARCHITECTURE.md](AGENT_ARCHITECTURE.md)). |
+| Humans in the loop | Evidence admission, entity merges, legal request approval and manual issue, report approval and finalization, workflow checkpoints |
+| External transmission | None by default. Legal requests are exported, never sent. Hosted models only with an explicit approval setting and the egress override. |
+| Compatibility | The DFAP package, CLIs, legacy APIs (disabled by default) and the legacy UI (`/legacy`, off in production images) remain |
+
+Validation: [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md), [SECURITY_REPORT.md](SECURITY_REPORT.md),
+[FINAL_BENCHMARK_REPORT.md](FINAL_BENCHMARK_REPORT.md). Limits: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+API: [API_DOCUMENTATION.md](API_DOCUMENTATION.md).
+
+## 1. Repository audit (Module 01, 2026-12-22 — historical)
 
 | Layer | Location | What it is |
 |---|---|---|
@@ -149,7 +188,7 @@ migration is refused. LDRM's `PRAGMA user_version` scheme is not touched.
 | `006_entity_resolution_store.sql` | `trinetra_er_entities`, `trinetra_er_entity_evidence`, `trinetra_er_candidates` (materialized per run; retention-pruned), `trinetra_er_lineage`, `trinetra_er_review_actions`, `trinetra_er_executions` (append-only), `trinetra_er_review_tasks`, `trinetra_er_action_applications` |
 | `005_orchestration.sql` | `trinetra_agent_controls`, `trinetra_task_results`, `trinetra_workflow_history` (hash-chained), `trinetra_events` (hash-chained, `UNIQUE(case_id, dedup_key)`), `trinetra_approvals`, `trinetra_approval_decisions` (all append-only); `trinetra_workflows`, `trinetra_tasks` (mutable state, immutable identity columns); `trinetra_context_snapshots` (immutable; retention deletes only) |
 
-## 7. Implemented TRINETRA modules (this increment)
+## 7. Implemented TRINETRA modules (Module 01 increment — historical)
 
 ### Universal Evidence Ingestion Engine (`dfap/trinetra/evidence/`)
 Formats: CSV, TSV, JSON (array / `{records:[…]}` / single object), JSON Lines,

@@ -1,0 +1,627 @@
+{
+ "started_at": "2026-12-24T08:18:07.140767+00:00",
+ "hardware": {
+  "python": "3.13.18",
+  "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+  "cpus": 12,
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+  "memory_gb": 15.3,
+  "sqlite": "3.53.1"
+ },
+ "isolate_parsing": false,
+ "sizes": {
+  "small": {
+   "dataset": {
+    "people": 6,
+    "days": 21
+   },
+   "ingestion": {
+    "files": 5,
+    "bytes": 23502,
+    "records": 289,
+    "seconds": 0.169,
+    "records_per_second": 1711.1,
+    "job_states": [
+     "COMPLETED",
+     "COMPLETED_WITH_REJECTIONS"
+    ],
+    "tracemalloc_peak_mb": 1.0
+   },
+   "workflow": {
+    "status": "WAITING_FOR_APPROVAL",
+    "seconds": 0.371,
+    "tasks": {
+     "EVIDENCE_INVENTORY": {
+      "state": "COMPLETED",
+      "seconds": 0.001
+     },
+     "EVIDENCE_INTEGRITY_VERIFICATION": {
+      "state": "COMPLETED",
+      "seconds": 0.008
+     },
+     "DIGITAL_FOOTPRINT_FUSION": {
+      "state": "COMPLETED",
+      "seconds": 0.028
+     },
+     "ENTITY_RESOLUTION": {
+      "state": "COMPLETED",
+      "seconds": 0.065
+     },
+     "LINK_ANALYSIS": {
+      "state": "COMPLETED",
+      "seconds": 0.064
+     },
+     "TIMELINE_RECONSTRUCTION": {
+      "state": "COMPLETED",
+      "seconds": 0.05
+     },
+     "BEHAVIOUR_ANALYSIS": {
+      "state": "COMPLETED",
+      "seconds": 0.034
+     },
+     "ANOMALY_DETECTION": {
+      "state": "COMPLETED",
+      "seconds": 0.017
+     },
+     "FINDINGS_VERIFICATION": {
+      "state": "COMPLETED",
+      "seconds": 0.026
+     },
+     "FORENSIC_REPORTING": {
+      "state": "WAITING_FOR_APPROVAL",
+      "seconds": null
+     }
+    }
+   },
+   "graph": {
+    "graph": {
+     "nodes": 29,
+     "edges": 101,
+     "version": 1
+    },
+    "search": {
+     "p50_ms": 0.07,
+     "p95_ms": 0.11,
+     "max_ms": 0.14,
+     "reps": 20
+    },
+    "neighbourhood_depth1": {
+     "p50_ms": 0.18,
+     "p95_ms": 0.25,
+     "max_ms": 0.32,
+     "reps": 20
+    },
+    "neighbourhood_depth2": {
+     "p50_ms": 0.19,
+     "p95_ms": 0.23,
+     "max_ms": 0.23,
+     "reps": 20
+    },
+    "shortest_path": {
+     "p50_ms": 0.17,
+     "p95_ms": 0.23,
+     "max_ms": 0.23,
+     "reps": 20
+    },
+    "visualization": {
+     "p50_ms": 0.45,
+     "p95_ms": 0.61,
+     "max_ms": 0.69,
+     "reps": 20
+    },
+    "centrality": {
+     "p50_ms": 0.29,
+     "p95_ms": 0.36,
+     "max_ms": 0.37,
+     "reps": 20
+    }
+   },
+   "api": {
+    "me": {
+     "status": 200,
+     "bytes": 402,
+     "p50_ms": 2.85,
+     "p95_ms": 3.38,
+     "max_ms": 4.06,
+     "reps": 20
+    },
+    "cases": {
+     "status": 200,
+     "bytes": 443,
+     "p50_ms": 2.34,
+     "p95_ms": 2.72,
+     "max_ms": 3.04,
+     "reps": 20
+    },
+    "overview": {
+     "status": 200,
+     "bytes": 7557,
+     "p50_ms": 4.57,
+     "p95_ms": 5.2,
+     "max_ms": 64.83,
+     "reps": 20
+    },
+    "records_100": {
+     "status": 200,
+     "bytes": 206253,
+     "p50_ms": 14.03,
+     "p95_ms": 18.43,
+     "max_ms": 19.18,
+     "reps": 20
+    },
+    "entities": {
+     "status": 200,
+     "bytes": 382419,
+     "p50_ms": 20.85,
+     "p95_ms": 24.61,
+     "max_ms": 25.51,
+     "reps": 20
+    },
+    "entities_summary": {
+     "status": 200,
+     "bytes": 13549,
+     "p50_ms": 6.2,
+     "p95_ms": 7.57,
+     "max_ms": 8.08,
+     "reps": 20
+    },
+    "graph_visualization": {
+     "status": 200,
+     "bytes": 76660,
+     "p50_ms": 6.62,
+     "p95_ms": 7.9,
+     "max_ms": 8.16,
+     "reps": 20
+    },
+    "timeline_200": {
+     "status": 200,
+     "bytes": 256980,
+     "p50_ms": 19.67,
+     "p95_ms": 23.96,
+     "max_ms": 25.57,
+     "reps": 20
+    },
+    "anomalies": {
+     "status": 200,
+     "bytes": 57,
+     "p50_ms": 2.44,
+     "p95_ms": 3.16,
+     "max_ms": 3.19,
+     "reps": 20
+    },
+    "agent_board": {
+     "status": 200,
+     "bytes": 9047,
+     "p50_ms": 6.81,
+     "p95_ms": 7.65,
+     "max_ms": 8.63,
+     "reps": 20
+    },
+    "assistant_query": {
+     "p50_ms": 9.58,
+     "p95_ms": 102.92,
+     "max_ms": 102.92,
+     "reps": 5
+    }
+   },
+   "audit_append": {
+    "journal_rows_before": 84,
+    "appends": 200,
+    "p50_ms": 0.08,
+    "p95_ms": 0.1
+   },
+   "database_bytes": 10186752
+  },
+  "medium": {
+   "dataset": {
+    "people": 12,
+    "days": 42
+   },
+   "ingestion": {
+    "files": 5,
+    "bytes": 82608,
+    "records": 1031,
+    "seconds": 0.526,
+    "records_per_second": 1961.2,
+    "job_states": [
+     "COMPLETED",
+     "COMPLETED_WITH_REJECTIONS"
+    ],
+    "tracemalloc_peak_mb": 4.0
+   },
+   "workflow": {
+    "status": "WAITING_FOR_APPROVAL",
+    "seconds": 1.01,
+    "tasks": {
+     "EVIDENCE_INVENTORY": {
+      "state": "COMPLETED",
+      "seconds": 0.001
+     },
+     "EVIDENCE_INTEGRITY_VERIFICATION": {
+      "state": "COMPLETED",
+      "seconds": 0.021
+     },
+     "DIGITAL_FOOTPRINT_FUSION": {
+      "state": "COMPLETED",
+      "seconds": 0.145
+     },
+     "ENTITY_RESOLUTION": {
+      "state": "COMPLETED",
+      "seconds": 0.106
+     },
+     "LINK_ANALYSIS": {
+      "state": "COMPLETED",
+      "seconds": 0.129
+     },
+     "TIMELINE_RECONSTRUCTION": {
+      "state": "COMPLETED",
+      "seconds": 0.117
+     },
+     "BEHAVIOUR_ANALYSIS": {
+      "state": "COMPLETED",
+      "seconds": 0.089
+     },
+     "ANOMALY_DETECTION": {
+      "state": "COMPLETED",
+      "seconds": 0.048
+     },
+     "FINDINGS_VERIFICATION": {
+      "state": "COMPLETED",
+      "seconds": 0.064
+     },
+     "FORENSIC_REPORTING": {
+      "state": "WAITING_FOR_APPROVAL",
+      "seconds": null
+     }
+    }
+   },
+   "graph": {
+    "graph": {
+     "nodes": 50,
+     "edges": 327,
+     "version": 1
+    },
+    "search": {
+     "p50_ms": 0.07,
+     "p95_ms": 0.11,
+     "max_ms": 0.11,
+     "reps": 20
+    },
+    "neighbourhood_depth1": {
+     "p50_ms": 0.36,
+     "p95_ms": 0.47,
+     "max_ms": 0.78,
+     "reps": 20
+    },
+    "neighbourhood_depth2": {
+     "p50_ms": 0.38,
+     "p95_ms": 0.42,
+     "max_ms": 0.44,
+     "reps": 20
+    },
+    "shortest_path": {
+     "p50_ms": 0.44,
+     "p95_ms": 0.47,
+     "max_ms": 0.47,
+     "reps": 20
+    },
+    "visualization": {
+     "p50_ms": 1.32,
+     "p95_ms": 1.41,
+     "max_ms": 1.57,
+     "reps": 20
+    },
+    "centrality": {
+     "p50_ms": 0.63,
+     "p95_ms": 1.08,
+     "max_ms": 1.19,
+     "reps": 20
+    }
+   },
+   "api": {
+    "me": {
+     "status": 200,
+     "bytes": 402,
+     "p50_ms": 2.05,
+     "p95_ms": 2.5,
+     "max_ms": 2.74,
+     "reps": 20
+    },
+    "cases": {
+     "status": 200,
+     "bytes": 445,
+     "p50_ms": 2.46,
+     "p95_ms": 3.6,
+     "max_ms": 3.77,
+     "reps": 20
+    },
+    "overview": {
+     "status": 200,
+     "bytes": 7563,
+     "p50_ms": 4.62,
+     "p95_ms": 5.04,
+     "max_ms": 6.54,
+     "reps": 20
+    },
+    "records_100": {
+     "status": 200,
+     "bytes": 203973,
+     "p50_ms": 13.99,
+     "p95_ms": 19.43,
+     "max_ms": 20.15,
+     "reps": 20
+    },
+    "entities": {
+     "status": 200,
+     "bytes": 1265495,
+     "p50_ms": 60.24,
+     "p95_ms": 64.9,
+     "max_ms": 65.4,
+     "reps": 20
+    },
+    "entities_summary": {
+     "status": 200,
+     "bytes": 22818,
+     "p50_ms": 9.45,
+     "p95_ms": 10.89,
+     "max_ms": 11.37,
+     "reps": 20
+    },
+    "graph_visualization": {
+     "status": 200,
+     "bytes": 225911,
+     "p50_ms": 14.49,
+     "p95_ms": 17.47,
+     "max_ms": 20.28,
+     "reps": 20
+    },
+    "timeline_200": {
+     "status": 200,
+     "bytes": 254609,
+     "p50_ms": 25.1,
+     "p95_ms": 96.94,
+     "max_ms": 99.31,
+     "reps": 20
+    },
+    "anomalies": {
+     "status": 200,
+     "bytes": 57,
+     "p50_ms": 3.22,
+     "p95_ms": 3.8,
+     "max_ms": 3.99,
+     "reps": 20
+    },
+    "agent_board": {
+     "status": 200,
+     "bytes": 9050,
+     "p50_ms": 10.3,
+     "p95_ms": 12.02,
+     "max_ms": 13.11,
+     "reps": 20
+    },
+    "assistant_query": {
+     "p50_ms": 9.72,
+     "p95_ms": 294.55,
+     "max_ms": 294.55,
+     "reps": 5
+    }
+   },
+   "audit_append": {
+    "journal_rows_before": 86,
+    "appends": 200,
+    "p50_ms": 0.08,
+    "p95_ms": 0.1
+   },
+   "database_bytes": 28364800
+  },
+  "large": {
+   "dataset": {
+    "people": 24,
+    "days": 84
+   },
+   "ingestion": {
+    "files": 5,
+    "bytes": 328813,
+    "records": 4133,
+    "seconds": 2.016,
+    "records_per_second": 2049.8,
+    "job_states": [
+     "COMPLETED",
+     "COMPLETED_WITH_REJECTIONS"
+    ],
+    "tracemalloc_peak_mb": 17.3
+   },
+   "workflow": {
+    "status": "WAITING_FOR_APPROVAL",
+    "seconds": 3.646,
+    "tasks": {
+     "EVIDENCE_INVENTORY": {
+      "state": "COMPLETED",
+      "seconds": 0.0
+     },
+     "EVIDENCE_INTEGRITY_VERIFICATION": {
+      "state": "COMPLETED",
+      "seconds": 0.068
+     },
+     "DIGITAL_FOOTPRINT_FUSION": {
+      "state": "COMPLETED",
+      "seconds": 0.386
+     },
+     "ENTITY_RESOLUTION": {
+      "state": "COMPLETED",
+      "seconds": 0.443
+     },
+     "LINK_ANALYSIS": {
+      "state": "COMPLETED",
+      "seconds": 0.684
+     },
+     "TIMELINE_RECONSTRUCTION": {
+      "state": "COMPLETED",
+      "seconds": 0.692
+     },
+     "BEHAVIOUR_ANALYSIS": {
+      "state": "COMPLETED",
+      "seconds": 0.466
+     },
+     "ANOMALY_DETECTION": {
+      "state": "COMPLETED",
+      "seconds": 0.272
+     },
+     "FINDINGS_VERIFICATION": {
+      "state": "COMPLETED",
+      "seconds": 0.185
+     },
+     "FORENSIC_REPORTING": {
+      "state": "WAITING_FOR_APPROVAL",
+      "seconds": null
+     }
+    }
+   },
+   "graph": {
+    "graph": {
+     "nodes": 86,
+     "edges": 1205,
+     "version": 1
+    },
+    "search": {
+     "p50_ms": 0.07,
+     "p95_ms": 0.1,
+     "max_ms": 0.14,
+     "reps": 20
+    },
+    "neighbourhood_depth1": {
+     "p50_ms": 1.18,
+     "p95_ms": 1.3,
+     "max_ms": 1.85,
+     "reps": 20
+    },
+    "neighbourhood_depth2": {
+     "p50_ms": 1.28,
+     "p95_ms": 1.35,
+     "max_ms": 1.36,
+     "reps": 20
+    },
+    "shortest_path": {
+     "p50_ms": 1.56,
+     "p95_ms": 1.92,
+     "max_ms": 2.17,
+     "reps": 20
+    },
+    "visualization": {
+     "p50_ms": 5.12,
+     "p95_ms": 5.67,
+     "max_ms": 6.21,
+     "reps": 20
+    },
+    "centrality": {
+     "p50_ms": 1.98,
+     "p95_ms": 2.19,
+     "max_ms": 2.27,
+     "reps": 20
+    }
+   },
+   "api": {
+    "me": {
+     "status": 200,
+     "bytes": 402,
+     "p50_ms": 2.08,
+     "p95_ms": 2.37,
+     "max_ms": 2.42,
+     "reps": 20
+    },
+    "cases": {
+     "status": 200,
+     "bytes": 443,
+     "p50_ms": 2.27,
+     "p95_ms": 2.5,
+     "max_ms": 2.69,
+     "reps": 20
+    },
+    "overview": {
+     "status": 200,
+     "bytes": 7561,
+     "p50_ms": 4.87,
+     "p95_ms": 5.93,
+     "max_ms": 6.08,
+     "reps": 20
+    },
+    "records_100": {
+     "status": 200,
+     "bytes": 202660,
+     "p50_ms": 14.27,
+     "p95_ms": 19.49,
+     "max_ms": 21.11,
+     "reps": 20
+    },
+    "entities": {
+     "status": 200,
+     "bytes": 4907923,
+     "p50_ms": 218.25,
+     "p95_ms": 220.61,
+     "max_ms": 307.59,
+     "reps": 20
+    },
+    "entities_summary": {
+     "status": 200,
+     "bytes": 38680,
+     "p50_ms": 24.29,
+     "p95_ms": 25.54,
+     "max_ms": 25.99,
+     "reps": 20
+    },
+    "graph_visualization": {
+     "status": 200,
+     "bytes": 741396,
+     "p50_ms": 43.49,
+     "p95_ms": 47.76,
+     "max_ms": 136.37,
+     "reps": 20
+    },
+    "timeline_200": {
+     "status": 200,
+     "bytes": 253449,
+     "p50_ms": 56.55,
+     "p95_ms": 150.66,
+     "max_ms": 158.58,
+     "reps": 20
+    },
+    "anomalies": {
+     "status": 200,
+     "bytes": 17551,
+     "p50_ms": 3.56,
+     "p95_ms": 4.11,
+     "max_ms": 4.16,
+     "reps": 20
+    },
+    "agent_board": {
+     "status": 200,
+     "bytes": 9049,
+     "p50_ms": 14.78,
+     "p95_ms": 17.72,
+     "max_ms": 18.01,
+     "reps": 20
+    },
+    "assistant_query": {
+     "p50_ms": 17.72,
+     "p95_ms": 1157.91,
+     "max_ms": 1157.91,
+     "reps": 5
+    }
+   },
+   "audit_append": {
+    "journal_rows_before": 86,
+    "appends": 200,
+    "p50_ms": 0.08,
+    "p95_ms": 0.09
+   },
+   "database_bytes": 97312768
+  }
+ },
+ "process": {
+  "cpu_user_s": 27.4,
+  "cpu_system_s": 1.04,
+  "children_cpu_s": 0.0,
+  "peak_rss_mb": 504.9
+ },
+ "finished_at": "2026-12-24T08:18:33.245168+00:00"
+}

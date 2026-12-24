@@ -28,7 +28,9 @@ const FORWARD = ['authorization', 'content-type', 'content-length', 'accept', 'a
 // Response headers passed back to the browser.
 const PASS_BACK = ['content-type', 'content-length', 'content-disposition', 'cache-control', 'www-authenticate',
     'retry-after', 'content-encoding', 'vary', 'x-trinetra-product', 'x-trinetra-report-state', 'x-trinetra-redaction',
-    'x-trinetra-document-sha256', 'x-trinetra-file-sha256', 'x-content-type-options'];
+    'x-trinetra-document-sha256', 'x-trinetra-file-sha256', 'x-content-type-options',
+    // M18: legal-request exports carry their approval state and integrity digests
+    'x-document-state', 'x-request-version', 'x-document-sha256', 'x-content-sha256'];
 const STREAM = /^\/api\/trinetra\/v1\/cases\/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\/stream$/;
 
 function securityHeaders(res, { html = false } = {}) {

@@ -4,7 +4,25 @@ TRINETRA is an AI-assisted, multi-agent digital forensic investigation
 platform built on the DFAP (Digital Footprint Fusion & Analysis Platform) code
 base. DFAP's `dfap` Python package, CLI, legacy API, evidence identifiers and
 frozen analytical contracts remain intact; TRINETRA services live in
-`dfap/trinetra/` and are opt-in.
+`dfap/trinetra/`.
+
+**Status: release candidate 1.0.0-rc1 (2026-12-24). Not declared production-ready.**
+
+All 18 program modules are implemented. Validation results:
+* the full quality gate ([docs/FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md));
+* a complete 21-step investigation of a fictional fraud case, through the API, in-process and in the container
+  deployment.
+
+It has been validated on synthetic data only and has no security certification. Read
+[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) before any use with real evidence, which must be
+authorized.
+
+Start here:
+* [architecture](docs/ARCHITECTURE.md) and [agents](docs/AGENT_ARCHITECTURE.md);
+* [user guide](docs/USER_GUIDE.md), [API](docs/API_DOCUMENTATION.md), [developer guide](docs/DEVELOPER_GUIDE.md)
+  and [deployment](docs/DEPLOYMENT_GUIDE.md);
+* [security report](docs/SECURITY_REPORT.md), [benchmarks](docs/FINAL_BENCHMARK_REPORT.md),
+  [DFAP → TRINETRA comparison](docs/DFAP_TO_TRINETRA_MIGRATION_REPORT.md) and [changelog](CHANGELOG.md).
 
 **Implemented now:**
 - **Universal Evidence Ingestion Engine:** CDR, IPDR, financial, social, device and network logs, email metadata and case exhibits, from CSV, TSV, JSON, JSON Lines, XLSX or log files.
@@ -13,9 +31,8 @@ frozen analytical contracts remain intact; TRINETRA services live in
   Fellegi-Sunter, six evidence outcomes, shared and reassigned identifier detection, reversible review
   decisions, incremental runs, and a queryable store and API.
 - **Multi-AI Agent Orchestration Engine (Module 04).** Agent registry, DAG workflows, shared case
-  context, events, human approvals, model gateway, REST API and a case-scoped live stream. Its
-  operational agents are fusion, entity resolution, evidence integrity verification and LDRA
-  drafting (DRAFT only).
+  context, events, human approvals, model gateway, REST API and a case-scoped live stream. It runs all
+  ten catalogue agents ([docs/AGENT_ARCHITECTURE.md](docs/AGENT_ARCHITECTURE.md)).
 - **Link Analysis Agent and knowledge graph (A04, Module 06).** A versioned, evidence-backed case graph,
   with centrality, communities, components, bounded queries, temporal views and a Cytoscape contract.
 - **Behaviour Analysis Agent (A09, Module 07).** Evidence-referenced activity features per resolved entity,
@@ -73,9 +90,11 @@ frozen analytical contracts remain intact; TRINETRA services live in
   inventory and retention maintenance. A self-assessment, not a certification.
 - **Shared foundation:** configuration, logging, errors, migrations, case guard and agent registry.
 
-Reporting agents and
-multimodal modules are **planned, not implemented**. They are registered as pending, and workflows
-that need them end BLOCKED instead of claiming success.
+- **Deployment (Module 17)** and **final integration (Module 18):** hardened Docker deployment,
+  health and metrics, backups, and the 21-step end-to-end validation (`dfap/trinetra/demo/`).
+
+Multimodal modules (document, image and audio/video analysis) are **planned, not implemented**. Workflows that
+would need a missing capability end BLOCKED instead of claiming success.
 Inputs must be authorised or synthetic; all tests use synthetic data only.
 
 ## Documentation

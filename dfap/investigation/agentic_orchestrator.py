@@ -290,16 +290,6 @@ class ClosedDFAPToolRegistry:
         summary = f"Discovered {len(motifs)} recurring cross-domain behavioral motifs for {target_ent}."
         return ToolExecutionRecord("motif_discovery", "M10.MOTIF.V1", {"entity_id": target_ent}, order, "SUCCESS", summary, ev_refs, [], motif_dicts)
 
-    def _tool_adaptive_baseline(self, order: int, case_id: Optional[str], entity_id: Optional[str], finding_id: Optional[str], extra: Dict[str, Any]) -> ToolExecutionRecord:
-        target_ent = entity_id or (self.backend.cases[case_id].canonical_entity_id if case_id and case_id in self.backend.cases else None)
-        if not target_ent:
-            target_ent = "ENT_DFAP_4DOM_001"
-
-        q_str = extra.get("question", "What is the behavioral baseline state?")
-        res = self.backend.adaptive_baseline_manager.query_agentic_tool(q_str, target_ent)
-        summary = f"M8 Baseline for {target_ent}: state={res.get('state')}, baseline={res.get('baseline_value')}, answer={res.get('answer')}."
-        return ToolExecutionRecord("adaptive_baseline", "M8.EWMA.V1", {"entity_id": target_ent}, order, "SUCCESS", summary, res.get("evidence_refs", []), [], res)
-
     def _tool_temporal_similarity_ablation(self, order: int, case_id: Optional[str], entity_id: Optional[str], finding_id: Optional[str], extra: Dict[str, Any]) -> ToolExecutionRecord:
         ablation = self.backend.run_temporal_similarity_ablation()
         dtw_part = f"DTW(dist={ablation['dtw']['normalized_distance']:.4f}, runtime={ablation['dtw']['runtime_ms']}ms, match={ablation['dtw']['matched_window']})"

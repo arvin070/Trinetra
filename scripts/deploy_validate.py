@@ -18,85 +18,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import secrets
 import sys
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dfap.trinetra.security.passwords import current_step, totp  # noqa: E402
+from dfap.trinetra.demo.client import Api, activate, strong  # noqa: E402
 from dfap.trinetra.timeline.synthetic import generate  # noqa: E402
-
-
-class Api:
-    def __init__(self, base):
-        self.base = base.rstrip("/") + "/api/trinetra/v1"
-
-    def call(self, method, path, token=None, body=None, raw=None, query=None, expect=(200, 201, 202)):
-        url = self.base + path + ("?" + urllib.parse.urlencode(query) if query else "")
-        data, headers = None, {"Accept": "application/json"}
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
-        if raw is not None:
-            data, headers["Content-Type"] = raw, "application/octet-stream"
-        elif body is not None:
-            data, headers["Content-Type"] = json.dumps(body).encode(), "application/json"
-        for attempt in range(6):
-            req = urllib.request.Request(url, data=data, method=method, headers=headers)
-            try:
-                with urllib.request.urlopen(req, timeout=300) as r:
-                    status, payload = r.status, r.read()
-            except urllib.error.HTTPError as e:
-                status, payload = e.code, e.read()
-                if status == 429 and attempt < 5:   # rate limits are part of the deployment: wait as told
-                    wait = int(e.headers.get("Retry-After") or 15)
-                    print(f"[validate] rate limited on {path}; waiting {wait}s", flush=True)
-                    time.sleep(max(wait, 15))
-                    continue
-            break
-        out = json.loads(payload) if payload else None
-        if status not in expect:
-            raise RuntimeError(f"{method} {path} -> {status}: {str(out)[:300]}")
-        return status, out
-
-
-def strong():
-    return secrets.token_urlsafe(14) + "Aa1!"
-
-
-def sign_in(api, username, password, secret=None):
-    code = totp(secret, current_step()) if secret else None
-    st, out = api.call("POST", "/auth/login", body={"username": username, "password": password, "code": code},
-                       expect=(200, 401))
-    if st == 401 and secret:   # the code of the current step may already have been used: take the next one
-        time.sleep(1)
-        out = api.call("POST", "/auth/login", body={"username": username, "password": password,
-                                                    "code": totp(secret, current_step() + 1)})[1]
-    elif st == 401:
-        raise RuntimeError(f"sign-in failed for {username}: {out}")
-    return out
-
-
-def activate(api, username, password, needs_mfa):
-    """First sign-in: change the temporary password and enrol MFA where the role requires it."""
-    out = sign_in(api, username, password)
-    new = password
-    if out["session"]["restriction"] == "PASSWORD_CHANGE_REQUIRED":
-        new = strong()
-        api.call("POST", "/auth/password", out["token"], {"current": password, "new": new})
-        out = sign_in(api, username, new)
-    secret = None
-    if out["session"]["restriction"] == "MFA_ENROLLMENT_REQUIRED" or (needs_mfa and not out["user"]["mfa_enabled"]):
-        enrol = api.call("POST", "/auth/mfa/enroll", out["token"])[1]
-        secret = enrol["secret"]
-        api.call("POST", "/auth/mfa/confirm", out["token"], {"code": totp(secret, current_step())})
-        time.sleep(1)
-        out = sign_in(api, username, new, secret)
-    assert out["session"]["scope"] == "FULL", out["session"]
-    return out["token"], new, secret
 
 
 def main(argv=None):
@@ -106,7 +34,7 @@ def main(argv=None):
     ap.add_argument("--admin-password-file", required=True)
     ap.add_argument("--out", default="deploy/var/validation.json")
     a = ap.parse_args(argv)
-    api, report, t0 = Api(a.url), {"steps": []}, time.time()
+    api, report, t0 = Api(a.url, log=lambda m: print(f"[validate] {m}", flush=True)), {"steps": []}, time.time()
 
     def step(name, detail):
         report["steps"].append({"step": name, "at_s": round(time.time() - t0, 1), **detail})

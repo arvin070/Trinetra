@@ -1,0 +1,26 @@
+{
+ "ok": false,
+ "failures": [
+  "step 15: marked APPROVED"
+ ],
+ "step_15": {
+  "step": 15,
+  "title": "Approved requests are exported",
+  "at_s": 73.4,
+  "ok": false,
+  "checks": {
+   "PDF exported": true,
+   "marked APPROVED": false
+  },
+  "detail": {
+   "status": 200,
+   "document_state": null,
+   "bytes": 7851,
+   "export_under_review": {
+    "status": 200,
+    "state": null
+   }
+  }
+ },
+ "note": "First container run, before the gateway fix: LDRA export state and digest headers were dropped by the gateway."
+}

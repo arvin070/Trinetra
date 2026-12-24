@@ -35,7 +35,7 @@ async function setup() {
         req.on('end', () => {
             seen.push({ url: req.url, method: req.method, headers: req.headers, body: Buffer.concat(chunks).toString() });
             res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': 'tracking=1', 'X-Internal': 'secret',
-                'X-Trinetra-Redaction': 'FULL' });
+                'X-Trinetra-Redaction': 'FULL', 'X-Document-State': 'APPROVED', 'X-Document-SHA256': 'abc123' });
             res.end(JSON.stringify({ ok: true }));
         });
     });
@@ -88,6 +88,8 @@ test('proxies the API: forwards the bearer token, drops cookies, filters respons
         assert.equal(up.headers['x-forwarded-proto'], 'http');
         assert.equal(r.headers['set-cookie'], undefined); assert.equal(r.headers['x-internal'], undefined);
         assert.equal(r.headers['x-trinetra-redaction'], 'FULL'); assert.equal(r.headers['cache-control'], 'no-store');
+        // M18: the LDRA export's approval state and digests reach the browser
+        assert.equal(r.headers['x-document-state'], 'APPROVED'); assert.equal(r.headers['x-document-sha256'], 'abc123');
         const p = await get(g.port, '/api/trinetra/v1/cases', { 'Content-Type': 'application/json' }, 'POST', '{"title":"x"}');
         assert.equal(p.status, 200); assert.equal(g.seen[1].body, '{"title":"x"}');
         assert.equal((await get(g.port, '/anything', {}, 'POST')).status, 405);

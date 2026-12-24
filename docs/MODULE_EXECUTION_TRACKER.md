@@ -30,7 +30,7 @@ Last updated: 2026-12-24.
 | 15 | Security and Privacy Architecture | COMPLETED | 2026-12-24 |
 | 16 | Performance Optimization and Testing | COMPLETED | 2026-12-24 |
 | 17 | Deployment and Production Architecture | COMPLETED | 2026-12-24 |
-| 18 | *(title not yet provided)* | PENDING | — |
+| 18 | Final Integration and Validation | COMPLETED | 2026-12-24 |
 
 ---
 
@@ -609,6 +609,69 @@ Last updated: 2026-12-24.
 * **Docs:** `docs/deployment/{INSTALLATION_GUIDE,DOCKER_DEPLOYMENT,CONFIGURATION_GUIDE,ADMINISTRATOR_GUIDE,DISASTER_RECOVERY}.md`
   and `docs/testing/M17_DEPLOYMENT_REPORT.md`.
 
-## 18 — PENDING
+## 18 — Final Integration and Validation — COMPLETED
 
-Not started at the time of the M17 commit.
+* **Audit (M18.01–02):**
+  * module boundaries, contracts and the tracker reviewed;
+  * removed the duplicated `_tool_adaptive_baseline` (identical bodies) and the dangling `DFAP---Lunar` gitlink;
+  * documented the two agent layers (M01 grounded base and M04 orchestration contract) as consistent but not
+    unified;
+  * TRINETRA version set to `1.0.0rc1`.
+* **Agents (M18.03):** 10 catalogue entries `AVAILABLE`. All ran through orchestration on the final case:
+  registration, execution, dependencies, stored results and audit were checked. The assistant was validated
+  separately.
+* **Final case (M18.11):** `dfap/trinetra/demo/fraud_case.py`, a fictional investment fraud:
+  * calls, IPDR, transactions, social media and e-mail;
+  * conflicting identifiers, namesakes, NAT sharing;
+  * a burst, pass-through and an extreme amount;
+  * a 3-day CDR gap, unusable rows;
+  * simulated authorized responses.
+* **Workflow (M18.04):** `dfap/trinetra/demo/final_validation.py` drives the 21 steps through the HTTP API with
+  real roles. **21/21 steps and 71/71 checks** passed in-process (`tests/test_trinetra_final_validation.py`, 25
+  tests) and in the container stack through the gateway (82.2 s).
+  * First container run failed step 15: the gateway dropped the LDRA export state and digest headers. Fixed, with
+    a Node regression test.
+  * The first dataset version fell below the detector minimums, so the detectors correctly abstained; the data
+    was made realistic.
+* **Frontend (M18.05):** all 13 pages verified on live container data; no fabricated metrics; legacy UI stays
+  demo-labelled and off in production.
+* **Security (M18.06):** authentication, RBAC, case isolation, AI controls, approvals, integrity, audit and export
+  controls verified (`docs/SECURITY_REPORT.md`). pip-audit: no known vulnerabilities. Residual R1 (legacy key
+  in git history) is open, pending the owner's decision.
+* **Forensics (M18.07):**
+  * findings traced to original rows;
+  * hashes, custody (108 entries), manifest and citation tokens verified;
+  * timeline re-executed to the identical hash; other runs integrity-only;
+  * facts, hypotheses and conflicts labelled.
+* **Performance (M18.08):** platform benchmark at 3 sizes (`docs/FINAL_BENCHMARK_REPORT.md`). Large
+  payload endpoints measured slower than the M16 report; an A/B of the M16 code on the same host showed the same
+  times, so the cause is the environment, not a regression.
+* **Tests (M18.09):**
+  * quality gate: **1,308 passed, 0 failed**;
+  * coverage `dfap/trinetra` 93.2%, `dfap` 81.0%;
+  * Node 17/17; lint and secret scan clean;
+  * AI evaluation: ER and anomaly metrics identical to M16; assistant citations 244/244 verified.
+* **Docs (M18.12):**
+  * README;
+  * `docs/{ARCHITECTURE,AGENT_ARCHITECTURE,API_DOCUMENTATION,USER_GUIDE,DEVELOPER_GUIDE,DEPLOYMENT_GUIDE,SECURITY_REPORT,FINAL_TEST_REPORT,FINAL_BENCHMARK_REPORT,DFAP_TO_TRINETRA_MIGRATION_REPORT,KNOWN_LIMITATIONS,RELEASE_NOTES_1.0.0-rc1}.md`;
+  * CHANGELOG.
+* **Release (M18.13):** release candidate `1.0.0-rc1`, tagged locally (`v1.0.0-rc1`). Not pushed, not published;
+  no images pushed.
+
+### M18.14 completion criteria
+
+| Criterion | Met | Evidence |
+|---|---|---|
+| All mandatory modules implemented and validated | Yes | Modules 01–17 above; the 21-step run exercises every module |
+| All required agents operate through orchestration | Yes | Steps 5–11, 17, 19 (task states and stored results per step) |
+| Evidence traceability demonstrated | Yes | Step 3 (hashes), step 21 (lineage, manifest, custody, reproducibility), step 20 (citation tokens) |
+| Human approval workflows operate correctly | Yes | Steps 2, 6, 14, 16, 19–20 (self-approval refused; checkpoint gated by review) |
+| All mandatory tests pass | Yes | 1,308 passed, 0 failed; Node 17/17 |
+| Critical security issues resolved | Yes, none critical known | `docs/SECURITY_REPORT.md`; residual risks R1–R8 are documented and open where stated |
+| The frontend consumes actual backend services | Yes | 13 pages verified against the container API |
+| Deployment is reproducible | Yes | Clean install (M17) and final images re-validated |
+| Documentation accurately describes the implementation | Yes | Final documents written from measured results |
+
+**Overall: TRINETRA program COMPLETED as release candidate 1.0.0-rc1.** It is **not** declared production-ready:
+it has been validated on synthetic data only, has no independent security assessment, and has the limitations
+in `docs/KNOWN_LIMITATIONS.md`.
