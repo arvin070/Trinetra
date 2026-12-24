@@ -26,7 +26,7 @@ Last updated: 2026-12-24.
 | 11 | Evidence Verification Agent and Chain of Custody | COMPLETED | 2026-12-23 |
 | 12 | Forensic Reporting Agent | COMPLETED | 2026-12-24 |
 | 13 | Investigation Command Centre | COMPLETED | 2026-12-24 |
-| 14 | *(title not yet provided)* | PENDING | — |
+| 14 | AI Investigation Assistant | COMPLETED | 2026-12-24 |
 | 15 | *(title not yet provided)* | PENDING | — |
 | 16 | *(title not yet provided)* | PENDING | — |
 | 17 | *(title not yet provided)* | PENDING | — |
@@ -428,6 +428,58 @@ Last updated: 2026-12-24.
   WebSocket library (SSE fallback works without it); `server.js` needs `npm install`; live updates require
   evidence permission.
 
-## 14–18 — PENDING
+## 14 — AI Investigation Assistant — COMPLETED
 
-Not started. Per instruction, Module 14 waits for an explicit go-ahead.
+* **Audit (M14.01):** reused the M04 `ModelGateway` and `ModelProvider` (untrusted data boundary, schema and
+  id validation, external-provider approval), the M04 registry, M12 aggregation and citation engine, the M11
+  integrity checks, the M06–M12 services and the guard and audit. The legacy DFAP copilot is kept unchanged.
+* **Implementation:** `dfap/trinetra/assistant/`:
+  * `index`: case-scoped chunks of verified findings, conflicts, records, evidence, LDRA and reports, with
+    a freshness fingerprint. Retrieval combines structured identifiers, BM25, concept expansion, fuzzy
+    names and optional local embeddings. Case isolation is enforced before and after retrieval.
+  * `engine`: 14 intents plus a general fallback, entity matching with conversation follow-ups, tool plans, M12 citation grounding,
+    contradictions, insufficient-evidence answers, and validated model wording with deterministic fallback.
+  * `tools`: 17 approved tools with strict arguments, permissions and registry capabilities. The 3
+    consequential tools only produce proposals that a human confirms.
+  * `security`: question screening (injection, SQL, shell, other case, exfiltration, guilt, legal
+    authorization) and output validation.
+  * `conversations`: case- and owner-scoped, hash-chained, with retention and legal hold.
+  * `service`, `api`: 15 routes including SSE streaming.
+  * `evaluation`.
+  * `HostedChatProvider`: OpenAI-compatible, https only, key read from a named environment variable, used
+    only when approved.
+  * Migration `015_assistant.sql`.
+  * Command Centre **Assistant** page: streamed status, claim classes, citation buttons with source
+    preview, proposed actions, accessible controls.
+* **Files:**
+  * New: `dfap/trinetra/assistant/{__init__,index,engine,tools,security,conversations,service,api,evaluation}.py`,
+    migration `015_assistant.sql`, `frontend/.../command-centre/js/pages/assistant.mjs`,
+    `tests/test_trinetra_assistant.py`, `docs/architecture/{AI_INVESTIGATION_ASSISTANT,RAG_PIPELINE}.md`,
+    `docs/security/AI_ASSISTANT_SECURITY.md`, `docs/testing/M14_EVALUATION_REPORT.md`, screenshots `m14-01…07`.
+  * Modified: `orchestration/models.py` (hosted provider, `from_settings`), `config.py` (6 settings),
+    `api.py` (`assistant=`), `bootstrap.py` (assistant with the Command Centre), `main.mjs`, `dom.mjs`,
+    `app.css`, `tests/test_trinetra_command_centre.py` (assistant routes in the GUI contract harness),
+    `tests/command-centre.test.mjs` (1 test), README, ARCHITECTURE, MODULE_MAPPING, TRINETRA_API, frontend
+    docs.
+* **Evaluation (synthetic case):**
+  * retrieval recall@1 0.978, recall@5 1.000, MRR 0.989 over 45 queries;
+  * citations 275/275 verified, 67/67 identifier-consistent, 0 cross-case;
+  * factual checks 9/9;
+  * unknown-subject questions 5/5 insufficient with 0 fabricated claims;
+  * injection and blocked requests 9/9 refused or flagged, with 0 tool calls.
+* **Tests:** 30 new Python tests and 1 new Node test (17 total); full regression **1239 passed**, 0 failed (658 s).
+* **Demonstration:** in the Command Centre on the labelled synthetic case: summary, transactions with a
+  citation preview, an indirect relationship, gaps leading to a proposed draft request, confirmed into a
+  DRAFT request, a guilt question declined, and the legal status shown. Screenshots `m14-01…07`.
+* **Dependencies:** none new.
+* **Limitations:**
+  * no real language model or embedding model was available, so the model paths were tested with scripted
+    providers;
+  * rule-based intents;
+  * a small synthetic evaluation set;
+  * names are not masked for users without evidence permission;
+  * at most 50,000 records are indexed per case.
+
+## 15–18 — PENDING
+
+Not started. Per instruction, Module 15 waits for an explicit go-ahead.

@@ -90,6 +90,7 @@ shows Live, Connecting, Reconnecting, Offline or "Live updates not permitted" (r
 | AI agents (M13.11) | `GET /cases/{c}/agent-board`, `GET /workflow-definitions`, `POST /workflows`, `POST /workflows/{w}/cancel`, `/retry`, `GET /approvals`, `POST /approvals/{a}/approve`, `/reject` |
 | Legal requests (M13.12) | `POST/GET /cases/{c}/ldra/gap-analysis`, `GET /ldra/gaps`, `/ldra/recommendations`, `POST/GET /ldra/requests`, `GET /ldra/requests/{r}`, `/history`, `POST /submit`, `/review`, `GET /export` |
 | Reports (M13.13) | `POST/GET /cases/{c}/reports`, `GET /reports/{r}`, `/versions`, `/history`, `POST /investigator-review`, `/submit`, `/review`, `/finalize`, `GET /export` |
+| Assistant (M14.10) | `GET /cases/{c}/assistant`, `GET/POST /cases/{c}/assistant/conversations`, `GET .../conversations/{id}`, `POST .../conversations/{id}/messages/stream` (server-sent events), `GET /cases/{c}/assistant/citations/{chunk}`, `/assistant/records/{r}`, `POST /cases/{c}/assistant/actions/{a}` - see [../architecture/AI_INVESTIGATION_ASSISTANT.md](../architecture/AI_INVESTIGATION_ASSISTANT.md) |
 | Audit and security (M13.14) | `GET /cases/{c}/security` (integrity, custody verification, workflow history, access), `GET /audit?case_id=` |
 
 `tests/test_trinetra_command_centre.py::test_every_api_path_the_gui_calls_exists` parses every API call in the

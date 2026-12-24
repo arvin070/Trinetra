@@ -179,3 +179,25 @@ dialog { overflow-x: hidden; }
   .card { padding: var(--sp-3); }
 }
 @media (max-width: 900px) { .nav { z-index: 15; } }
+
+/* M14 investigation assistant */
+.chat-grid { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) minmax(220px, 320px); gap: var(--sp-3, 12px); align-items: start; }
+.chat-main { min-height: 60vh; }
+.chat-log { display: flex; flex-direction: column; gap: 10px; max-height: 62vh; overflow-y: auto; padding-right: 4px; }
+.bubble { border: 1px solid var(--c-border); border-radius: 10px; padding: 10px 12px; max-width: 100%; overflow-wrap: anywhere; }
+.bubble.user { align-self: flex-end; background: var(--c-surface-3); max-width: 80%; }
+.bubble.assistant { background: var(--c-surface-2); }
+.bubble h3 { font-size: 0.9rem; margin: 6px 0 2px; color: var(--c-text-2); }
+.bubble ul { margin: 0; padding-left: 18px; }
+.claim { margin: 4px 0; line-height: 1.45; }
+.cites { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; }
+.cite { font-size: 0.75rem; padding: 1px 6px; border-radius: 6px; font-family: var(--font-mono, monospace); }
+.chips { flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 0.8rem; border-radius: 999px; padding: 3px 10px; }
+.chat-status { min-height: 1.2em; font-size: 0.85rem; }
+.conv { text-align: left; width: 100%; }
+.conv.active, .conv[aria-current="true"] { border-color: var(--c-accent); }
+.chat-preview { position: sticky; top: 8px; max-height: 80vh; overflow-y: auto; }
+.chat-form textarea { width: 100%; resize: vertical; }
+.disclaimer { font-size: 0.8rem; }
+@media (max-width: 1100px) { .chat-grid { grid-template-columns: minmax(0, 1fr); } .chat-preview { position: static; } }

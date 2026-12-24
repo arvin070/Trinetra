@@ -66,6 +66,7 @@ const ICONS = {
     agents: 'M8 3h8v4H8zM5 9h14v12H5zM9 13h.1M15 13h.1M9 17h6',
     ldra: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',
     report: 'M6 2h12v20H6zM9 7h6M9 11h6M9 15h4',
+    assistant: 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5',
     audit: 'M12 2l8 4v6c0 5-4 9-8 10-4-1-8-5-8-10V6z',
     sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v3M12 20v3M1 12h3M20 12h3',
     menu: 'M3 6h18M3 12h18M3 18h18',

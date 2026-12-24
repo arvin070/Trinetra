@@ -123,6 +123,63 @@ class OllamaProvider(ModelProvider):
         return {"status": report.get("status"), "models": report.get("available_models", [])[:20]}
 
 
+class HostedChatProvider(ModelProvider):
+    """An OpenAI-compatible ``/chat/completions`` endpoint (Module 14), standard library only.
+
+    Registered only when the operator configures it; its locality is EXTERNAL, so the gateway refuses
+    evidence-bearing requests unless the provider's name is in ``TRINETRA_APPROVED_EXTERNAL_MODEL_PROVIDERS``.
+    The API key is read at call time from the environment variable the operator *names*
+    (``TRINETRA_HOSTED_MODEL_API_KEY_ENV``); it is never stored, logged or returned.
+    """
+
+    def __init__(self, name: str, url: str, model: str, api_key_env: str | None, timeout: float,
+                 cost_per_1k_input: float = 0.0, cost_per_1k_output: float = 0.0):
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        local = (parsed.hostname or "") in {"127.0.0.1", "localhost", "::1"}
+        if parsed.scheme != "https" and not local:
+            raise ValueError("Hosted model endpoints must use https")
+        self.url, self.api_key_env, self.timeout = url.rstrip("/"), api_key_env, timeout
+        self.info = ProviderInfo(name=name, kind="HOSTED_LLM", locality="LOCAL" if local else "EXTERNAL",
+                                 model=model, cost_per_1k_input=cost_per_1k_input,
+                                 cost_per_1k_output=cost_per_1k_output)
+
+    def _key(self):
+        import os
+        return os.environ.get(self.api_key_env) if self.api_key_env else None
+
+    def generate(self, system, prompt, *, max_output_tokens, timeout):
+        import urllib.error
+        import urllib.request
+        key = self._key()
+        headers = {"Content-Type": "application/json"}
+        if key:
+            headers["Authorization"] = "Bearer " + key
+        elif self.info.locality == "EXTERNAL":
+            raise ModelUnavailable()
+        body = json.dumps({"model": self.info.model, "temperature": 0, "max_tokens": max_output_tokens,
+                           "response_format": {"type": "json_object"},
+                           "messages": [{"role": "system", "content": system},
+                                        {"role": "user", "content": prompt}]}).encode()
+        req = urllib.request.Request(self.url + "/chat/completions", data=body, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=min(timeout, self.timeout)) as resp:  # noqa: S310 - operator URL
+                out = json.loads(resp.read().decode())
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+            raise ModelUnavailable() from exc
+        try:
+            text = out["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ModelResponseInvalid() from exc
+        usage = out.get("usage") or {}
+        return {"text": text, "input_tokens": usage.get("prompt_tokens"), "output_tokens": usage.get("completion_tokens"),
+                "model": out.get("model") or self.info.model}
+
+    def health(self):
+        return {"status": "CONFIGURED" if (self._key() or self.info.locality == "LOCAL") else "NO_CREDENTIAL",
+                "locality": self.info.locality}
+
+
 def scan_for_injection(text: str) -> list[str]:
     return sorted({p.pattern for p in INJECTION_PATTERNS if p.search(text or "")})
 
@@ -177,7 +234,12 @@ class ModelGateway:
         if settings.local_model_name:
             providers["ollama-local"] = OllamaProvider(settings.ollama_base_url, settings.local_model_name,
                                                        settings.model_timeout_seconds)
-        return cls(providers, default="ollama-local" if providers else None,
+        hosted = getattr(settings, "hosted_model_provider", None)
+        if hosted and getattr(settings, "hosted_model_url", None) and getattr(settings, "hosted_model_name", None):
+            providers[hosted] = HostedChatProvider(hosted, settings.hosted_model_url, settings.hosted_model_name,
+                                                   settings.hosted_model_api_key_env, settings.model_timeout_seconds)
+        default = "ollama-local" if "ollama-local" in providers else (hosted if hosted in providers else None)
+        return cls(providers, default=default,
                    approved_external=settings.approved_external_model_providers,
                    timeout=settings.model_timeout_seconds, audit=audit)
 
@@ -271,4 +333,5 @@ class ModelGateway:
 
 
 __all__ = ["ModelGateway", "ModelProvider", "ModelRequest", "ModelResponse", "ProviderInfo", "OllamaProvider",
+           "HostedChatProvider",
            "ModelUnavailable", "ModelResponseInvalid", "scan_for_injection", "build_prompt", "ValidationFailed"]

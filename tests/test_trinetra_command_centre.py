@@ -53,7 +53,10 @@ class World:
         self.orc = build_orchestration(ingestion=self.engine, fusion=fusion, resolution=er, settings=self.settings)
         self.admission = AdmissionService(self.engine)
         self.cmd = CommandCentreService(self.engine, cases=self.cases, orchestration=self.orc, admission=self.admission)
-        self.app = create_app(engine=self.engine, fusion=fusion, resolution=er, orchestration=self.orc, command=self.cmd)
+        from dfap.trinetra.assistant import AssistantService   # Module 14 chat panel routes
+        self.assistant = AssistantService(self.engine, self.orc, resolution=er, settings=self.settings)
+        self.app = create_app(engine=self.engine, fusion=fusion, resolution=er, orchestration=self.orc, command=self.cmd,
+                              assistant=self.assistant)
         self.client = TestClient(self.app)
 
     def user(self, token):
@@ -361,7 +364,7 @@ def test_every_api_path_the_gui_calls_exists(w):
             one = re.sub(r"\$\{[^}]+\}", "X", one)
             candidates = [one.replace("{B}", base) for base in (
                 "/cases/X", "/cases/X/graph", "/cases/X/behaviour", "/cases/X/anomalies", "/cases/X/timeline",
-                "/cases/X/ldra", "/cases/X/reports")] if "{B}" in one else [one]
+                "/cases/X/ldra", "/cases/X/reports", "/cases/X/assistant")] if "{B}" in one else [one]
             ok &= any(any(verb in m and rx.match("/api/trinetra/v1" + cand) for m, rx in routes) for cand in candidates)
         if not ok:
             missing.append((method, path))

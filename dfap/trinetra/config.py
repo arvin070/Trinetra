@@ -92,6 +92,15 @@ class TrinetraSettings:
     local_model_name: str | None = None
     model_timeout_seconds: float = 60.0
     approved_external_model_providers: tuple[str, ...] = ()
+    # Hosted (external) chat provider, OpenAI-compatible: used for evidence only when its name is listed in
+    # approved_external_model_providers. The API key is read from the environment variable *named* here.
+    hosted_model_provider: str | None = None
+    hosted_model_url: str | None = None
+    hosted_model_name: str | None = None
+    hosted_model_api_key_env: str | None = None
+    # AI Investigation Assistant (M14).
+    assistant_retention_days: int = 30
+    embedding_model: str | None = None
     # Secret: supplied only through the environment / secret manager.
     audit_key: bytes | None = field(default=None, repr=False)
 
@@ -165,6 +174,12 @@ class TrinetraSettings:
             approved_external_model_providers=tuple(
                 p.strip() for p in (_env("APPROVED_EXTERNAL_MODEL_PROVIDERS", default="") or "").split(",")
                 if p.strip()),
+            hosted_model_provider=_env("HOSTED_MODEL_PROVIDER"),
+            hosted_model_url=_env("HOSTED_MODEL_URL"),
+            hosted_model_name=_env("HOSTED_MODEL_NAME"),
+            hosted_model_api_key_env=_env("HOSTED_MODEL_API_KEY_ENV"),
+            assistant_retention_days=_int("ASSISTANT_RETENTION_DAYS", 30, 1, 3650),
+            embedding_model=_env("EMBEDDING_MODEL"),
             audit_key=key.encode() if key else None,
         )
 

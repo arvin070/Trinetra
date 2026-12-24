@@ -10,6 +10,7 @@ export const PAGES = [
     { id: 'evidence', label: 'Evidence', icon: 'evidence', group: 'Investigation', needsCase: true },
     { id: 'entities', label: 'Entity explorer', icon: 'entities', group: 'Investigation', needsCase: true },
     { id: 'graph', label: 'Knowledge graph', icon: 'graph', group: 'Investigation', needsCase: true },
+    { id: 'assistant', label: 'Assistant', icon: 'assistant', group: 'Investigation', needsCase: true },
     { id: 'behaviour', label: 'Behaviour', icon: 'behaviour', group: 'Analysis', needsCase: true },
     { id: 'anomalies', label: 'Anomalies', icon: 'anomaly', group: 'Analysis', needsCase: true },
     { id: 'timeline', label: 'Timeline', icon: 'timeline', group: 'Analysis', needsCase: true },

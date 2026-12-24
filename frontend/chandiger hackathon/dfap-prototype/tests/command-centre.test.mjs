@@ -160,3 +160,17 @@ test('real-time stream falls back to server-sent events when the WebSocket canno
     assert.deepEqual(events, [9]);
     assert.ok(states.includes('live') && states.at(-1) === 'denied');
 });
+
+test('assistant answer stream: frames split across chunks are reassembled in order', async () => {
+    const { readStream } = await import('../frontend/command-centre/js/pages/assistant.mjs');
+    const enc = new TextEncoder();
+    const chunks = ['event: RECEIVED\ndata: {"chars":5}\n\nevent: TOOL_STA', 'RTED\ndata: {"tool":"conflicts"}\n\n',
+        'event: answer\ndata: {"answer_id":"ANS-1","claims":[]}\n\n'];
+    let i = 0;
+    const res = { body: { getReader: () => ({ read: async () => (i < chunks.length ? { value: enc.encode(chunks[i++]), done: false } : { done: true }) }) } };
+    const seen = [];
+    await readStream(res, (event, data) => seen.push([event, data]));
+    assert.deepEqual(seen.map((s) => s[0]), ['RECEIVED', 'TOOL_STARTED', 'answer']);
+    assert.equal(seen[1][1].tool, 'conflicts');
+    assert.equal(seen[2][1].answer_id, 'ANS-1');
+});

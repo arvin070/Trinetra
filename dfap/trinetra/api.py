@@ -40,7 +40,7 @@ async def _read_body(request: Request, limit: int) -> bytes:
 def create_app(service: CaseIngestionService | None = None, *, engine=None, fusion=None,
                resolution=None, orchestration=None, rate_per_minute: int | None = None, graph=None,
                behaviour=None, anomaly=None, timeline=None, ldra=None, verification=None,
-               reporting=None, command=None) -> FastAPI:
+               reporting=None, command=None, assistant=None) -> FastAPI:
     app = FastAPI(title=PRODUCT_NAME, version=__version__)
     install_exception_handlers(app)
 
@@ -104,6 +104,11 @@ def create_app(service: CaseIngestionService | None = None, *, engine=None, fusi
         from dfap.trinetra.orchestration.api import RateLimiter
         mount_command(app, command, token=_token, json_body=_json_body, read_body=_read_body,
                       limiter=RateLimiter(rate_per_minute or 600))
+    if assistant is not None:   # AI Investigation Assistant (Module 14)
+        from dfap.trinetra.assistant.api import mount_assistant
+        from dfap.trinetra.orchestration.api import RateLimiter
+        mount_assistant(app, assistant, token=_token, json_body=_json_body,
+                        limiter=RateLimiter(rate_per_minute or 600))
     if orchestration is not None:
         from dfap.trinetra.orchestration.api import mount_orchestration
         rate = rate_per_minute or orchestration.engine.settings.api_rate_per_minute

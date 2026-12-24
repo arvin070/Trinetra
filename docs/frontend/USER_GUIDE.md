@@ -42,6 +42,23 @@
 | 10 | Supervisor | Reports → **Finalize** | Re-verifies every cited evidence item, then freezes the report |
 | 11 | Anyone on the case | Reports → **Download PDF / DOCX / JSON** | Choose a redaction level your role allows |
 
+## Asking the assistant (Module 14)
+
+Open **Assistant** (Investigation group), start a conversation and ask in plain language: "Summarize the
+case", "What is the relationship between A and B?", "Show transactions involving A", "Show the timeline for
+A", "Are there any anomalies?", "What evidence gaps exist?", "What is the status of legal requests?", "Is
+the case ready for a report?", "Which findings contradict each other?". A follow-up such as "What is their
+timeline?" reuses the people from your previous question in the same conversation.
+
+* Each statement is labelled **Fact**, **Hypothesis**, **Conflict**, **Evidence gap** or **Status**; click a
+  citation (C-00001…) to see the cited record and its integrity check on the right.
+* "I found no evidence in this case that answers the question" means exactly that - the assistant does not
+  guess. Questions about guilt, or asking it to approve or send a legal request, are declined.
+* Drafting a legal request, generating a report or running a gap analysis appears as a **proposed action**:
+  nothing happens until you press **Confirm**, and drafts still need the usual approvals.
+* Conversations stay in the case and are visible only to you; their content is removed after the retention
+  period (30 days by default) unless the case is under legal hold.
+
 ## Reading the screens
 
 * **Fact / Hypothesis / Conflict** (reports): a fact is stated by its cited records; a hypothesis comes from an
