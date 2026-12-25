@@ -22,7 +22,8 @@ if git ls-files | grep -E '\.(key|pem)$|demo-tokens\.txt|demo-accounts\.txt'; th
 step "frontend: syntax and unit tests"
 git ls-files -z -- 'frontend/chandiger hackathon/dfap-prototype/*.js' 'frontend/chandiger hackathon/dfap-prototype/frontend/command-centre/js/*.mjs' \
   | while IFS= read -r -d '' f; do node --check "$f"; done
-(cd "frontend/chandiger hackathon/dfap-prototype" && node --test tests/)
+# Explicit file list: Node >= 22 resolves a bare directory argument as a module, not a test folder.
+(cd "frontend/chandiger hackathon/dfap-prototype" && node --test tests/*.test.js tests/*.test.mjs)
 # The preserved DFAP suites (WP4, M13/M14 investigation layer) read the frozen WP1/M3 pipeline outputs in
 # output/ (git-ignored, deterministic, seed 42). A fresh clone has none: build them once from data/.
 if [[ ! -f output/canonical_events.parquet || ! -f output/frozen_baseline_manifest.json ]]; then

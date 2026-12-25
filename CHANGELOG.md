@@ -13,6 +13,7 @@ Container images are tagged `trinetra/api:1.0.0-rc1` and `trinetra/gateway:1.0.0
 - CI fix (first hosted run): install the `torch==2.15.0+cpu` pin from the PyTorch CPU index only (`scripts/ci_install.sh`), and build the git-ignored DFAP pipeline fixtures (`output/`) in the quality gate on a fresh clone. Verified in a clean checkout: 1,308 passed, 0 failed.
 - Fix (found by hosted CI): orchestration race. The sweeper could advance a workflow between a task's state
   commit and its context merge. Regression test added.
+- Release fix (first tag run): `release.yml` now uses the same toolchain and settings as the CI quality-gate job (Node 20, setup-uv, `DFAP_PERF_BUDGET_SCALE=2`); the gate lists the frontend test files explicitly, because Node >= 22 resolves `node --test tests/` as a module and fails.
 - 19 DFAP tests that need a live local Ollama model are marked `requires_ollama`: they are skipped, visibly with
   a reason, where no Ollama server answers.
 - Added a fictional financial-fraud dataset (`dfap/trinetra/demo/fraud_case.py`): calls, internet sessions,

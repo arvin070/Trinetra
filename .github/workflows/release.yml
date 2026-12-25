@@ -13,11 +13,16 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # Same toolchain and gate settings as the quality-gate job in ci.yml.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: astral-sh/setup-uv@v5
+      - name: Python environment (pinned)
+        run: scripts/ci_install.sh
       - name: Quality gate
-        run: |
-          pipx install uv
-          scripts/ci_install.sh
-          AUDIT=1 scripts/quality_gate.sh
+        env: {DFAP_PERF_BUDGET_SCALE: "2"}
+        run: AUDIT=1 scripts/quality_gate.sh
       - name: Build images and artifacts
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
